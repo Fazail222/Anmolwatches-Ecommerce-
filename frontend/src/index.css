@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #080b0f;
+  --color-charcoal: #0f141c;
+  --color-slatecard: #151c26;
+  --color-elevated: #1b2431;
+  --color-ivory: #f4efe6;
+  --color-mist: #a0aab8;
+  --color-gold: #d4af6a;
+  --color-gold-light: #e9cd92;
+  --color-gold-deep: #a68240;
+  --color-emerald-dial: #135c47;
+  --color-emerald-glow: #218c6d;
+  --color-crimson: #c94a5a;
+  --color-amber-brass: #d9943b;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #080b0f;
+    color: #f4efe6;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(212, 175, 106, 0.09), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(19, 92, 71, 0.08), transparent);
+  }
+}
+
+/* Luxury scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #252f3d;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af6a;
+}
+
+/* Shimmer for skeletons & dial sheen */
+@keyframes horology-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #131a23 25%, #1d2734 50%, #131a23 75%);
+  background-size: 200% 100%;
+  animation: horology-shimmer 1.6s infinite linear;
+}
+
+.gold-hairline {
+  border-color: rgba(212, 175, 106, 0.22);
+}
+
+.glass-panel {
+  background: rgba(15, 20, 28, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 106, 0.16);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rendered policy HTML styling */
+.prose-horology h1,
+.prose-horology h2,
+.prose-horology h3 {
+  font-family: var(--font-serif);
+  color: #f4efe6;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.prose-horology h2 {
+  font-size: 1.75rem;
+}
+
+.prose-horology p {
+  color: #b7c0cd;
+  line-height: 1.75;
+  margin-bottom: 1rem;
+}
+
+.prose-horology ul,
+.prose-horology ol {
+  color: #b7c0cd;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  list-style: disc;
+}
+
+.prose-horology a {
+  color: #e9cd92;
+  text-decoration: underline;
+}
