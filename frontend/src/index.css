@@ -1,19 +1,63 @@
 @import "tailwindcss";
 
+/*
+  Palette: black and white.
+  Token names are unchanged so existing classes keep working; "gold" now means
+  white, "emerald" now means grey.
+*/
 @theme {
-  --color-obsidian: #080b0f;
-  --color-charcoal: #0f141c;
-  --color-slatecard: #151c26;
-  --color-elevated: #1b2431;
-  --color-ivory: #f4efe6;
-  --color-mist: #a0aab8;
-  --color-gold: #d4af6a;
-  --color-gold-light: #e9cd92;
-  --color-gold-deep: #a68240;
-  --color-emerald-dial: #135c47;
-  --color-emerald-glow: #218c6d;
-  --color-crimson: #c94a5a;
-  --color-amber-brass: #d9943b;
+  /* Surfaces */
+  --color-obsidian: #000000;
+  --color-charcoal: #0a0a0a;
+  --color-slatecard: #121212;
+  --color-elevated: #1c1c1c;
+
+  /* Text */
+  --color-ivory: #fafafa;
+  --color-mist: #a3a3a3;
+
+  /* Primary accent: white */
+  --color-gold: #f2f2f2;
+  --color-gold-light: #ffffff;
+  --color-gold-deep: #737373;
+
+  /* Secondary accent: greys (names kept for compatibility) */
+  --color-emerald-dial: #262626;
+  --color-emerald-glow: #8a8a8a;
+
+  /* Status, in greys */
+  --color-crimson: #8a8a8a;
+  --color-amber-brass: #bdbdbd;
+
+  /* Semantic stock colors: in stock bright, low stock mid, out of stock dim */
+  --color-stock-in: #ffffff;
+  --color-stock-low: #bdbdbd;
+  --color-stock-out: #737373;
+
+  /* Tailwind's green and emerald scales remapped to grey, so "In stock" badges turn monochrome */
+  --color-green-50: #fafafa;
+  --color-green-100: #f5f5f5;
+  --color-green-200: #e5e5e5;
+  --color-green-300: #d4d4d4;
+  --color-green-400: #e5e5e5;
+  --color-green-500: #a3a3a3;
+  --color-green-600: #737373;
+  --color-green-700: #525252;
+  --color-green-800: #404040;
+  --color-green-900: #262626;
+  --color-green-950: #171717;
+
+  --color-emerald-50: #fafafa;
+  --color-emerald-100: #f5f5f5;
+  --color-emerald-200: #e5e5e5;
+  --color-emerald-300: #d4d4d4;
+  --color-emerald-400: #e5e5e5;
+  --color-emerald-500: #a3a3a3;
+  --color-emerald-600: #737373;
+  --color-emerald-700: #525252;
+  --color-emerald-800: #404040;
+  --color-emerald-900: #262626;
+  --color-emerald-950: #171717;
 
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -24,35 +68,42 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #080b0f;
-    color: #f4efe6;
+    color-scheme: dark;
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
   }
 
   body {
     overflow-x: hidden;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(212, 175, 106, 0.09), transparent),
-      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(19, 92, 71, 0.08), transparent);
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 255, 255, 0.05), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 10%, rgba(255, 255, 255, 0.025), transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
-/* Luxury scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080b0f;
+  background: var(--color-obsidian);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #252f3d;
+  background: #2e2e2e;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4af6a;
+  background: var(--color-gold);
 }
 
 /* Shimmer for skeletons & dial sheen */
@@ -66,20 +117,20 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #131a23 25%, #1d2734 50%, #131a23 75%);
+  background: linear-gradient(90deg, #111111 25%, #1f1f1f 50%, #111111 75%);
   background-size: 200% 100%;
   animation: horology-shimmer 1.6s infinite linear;
 }
 
 .gold-hairline {
-  border-color: rgba(212, 175, 106, 0.22);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .glass-panel {
-  background: rgba(15, 20, 28, 0.78);
+  background: rgba(10, 10, 10, 0.8);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 106, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .tabular-nums {
@@ -91,7 +142,7 @@
 .prose-horology h2,
 .prose-horology h3 {
   font-family: var(--font-serif);
-  color: #f4efe6;
+  color: var(--color-ivory);
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
   font-weight: 600;
@@ -102,20 +153,20 @@
 }
 
 .prose-horology p {
-  color: #b7c0cd;
+  color: #bdbdbd;
   line-height: 1.75;
   margin-bottom: 1rem;
 }
 
 .prose-horology ul,
 .prose-horology ol {
-  color: #b7c0cd;
+  color: #bdbdbd;
   padding-left: 1.5rem;
   margin-bottom: 1rem;
   list-style: disc;
 }
 
 .prose-horology a {
-  color: #e9cd92;
+  color: var(--color-gold-light);
   text-decoration: underline;
 }
