@@ -144,7 +144,7 @@ export const CartPage = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-4">
                     <div className="inline-flex items-center rounded-xl border border-white/15 bg-obsidian">
                       <button
                         type="button"
@@ -154,7 +154,7 @@ export const CartPage = () => {
                       >
                         <Minus className="h-4 w-4" />
                       </button>
-                      <span className="w-9 text-center font-mono text-sm font-semibold text-ivory">
+                      <span className="w-8 text-center font-mono text-sm font-semibold text-ivory sm:w-9">
                         {item.quantity}
                       </span>
                       <button
@@ -168,7 +168,7 @@ export const CartPage = () => {
                       </button>
                     </div>
 
-                    <div className="w-28 text-right font-mono text-sm font-bold text-ivory">
+                    <div className="min-w-0 flex-1 text-right font-mono text-sm font-bold text-ivory sm:w-28 sm:flex-none">
                       {formatPKR(item.unitPrice * item.quantity)}
                     </div>
 

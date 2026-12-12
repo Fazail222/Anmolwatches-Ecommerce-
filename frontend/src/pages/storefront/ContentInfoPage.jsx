@@ -142,7 +142,7 @@ export const ContentInfoPage = ({ slug }) => {
         ) : (
           <div>
             <header className="mx-auto max-w-2xl text-center">
-              <h1 className="font-display text-5xl leading-[0.94] font-bold tracking-tight text-white uppercase sm:text-6xl">
+              <h1 className="font-display text-4xl leading-[0.94] font-bold tracking-tight text-white uppercase sm:text-5xl lg:text-6xl">
                 {page?.title}
               </h1>
               {intro && <p className="mt-4 text-base leading-relaxed text-mist sm:text-lg">{intro}</p>}
@@ -154,18 +154,18 @@ export const ContentInfoPage = ({ slug }) => {
               />
             </header>
 
-            <div ref={trackRef} className="relative mt-16 pl-14 sm:pl-24">
-              <div aria-hidden="true" className="absolute top-2 bottom-4 left-6 w-px bg-white/15 sm:left-10" />
+            <div ref={trackRef} className="relative mt-16 pl-12 sm:pl-24">
+              <div aria-hidden="true" className="absolute top-2 bottom-4 left-5 w-px bg-white/15 sm:left-10" />
 
               <div
                 aria-hidden="true"
-                className="absolute top-2 left-6 w-px origin-top bg-emerald-400 sm:left-10"
+                className="absolute top-2 left-5 w-px origin-top bg-emerald-400 sm:left-10"
                 style={{ height: "calc(100% - 1.5rem)", transform: `scaleY(${progress})` }}
               />
 
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-6 z-20 -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out sm:left-10"
+                className="pointer-events-none absolute left-5 z-20 -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out sm:left-10"
                 style={{ top: `${Math.min(98, Math.max(2, progress * 100))}%` }}
               >
                 <MiniWatch progress={progress} />
@@ -182,10 +182,10 @@ export const ContentInfoPage = ({ slug }) => {
                   >
                     <span
                       aria-hidden="true"
-                      className="cip-chapter-node absolute top-8 -left-[2.35rem] h-2.5 w-2.5 rounded-full border border-white/70 bg-[#111] sm:-left-[3.85rem]"
+                      className="cip-chapter-node absolute top-8 -left-[2.15rem] h-2.5 w-2.5 rounded-full border border-white/70 bg-[#111] sm:-left-[3.85rem]"
                     />
 
-                    <div className="glass-panel rounded-3xl p-7 sm:p-10">
+                    <div className="glass-panel rounded-3xl p-5 sm:p-10">
                       {section.titleHtml && (
                         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-4">
                           <h2

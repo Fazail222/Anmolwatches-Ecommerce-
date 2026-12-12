@@ -184,7 +184,7 @@ export const ContactPage = () => {
             </p>
           </div>
 
-          <h1 className="mt-5 max-w-[14ch] font-display text-6xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl">
+          <h1 className="mt-5 max-w-[14ch] font-display text-[2.75rem] leading-[0.92] font-bold tracking-tight text-white uppercase sm:text-6xl lg:text-7xl">
             Direct Horology Concierge
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">

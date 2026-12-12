@@ -20,8 +20,8 @@ const focusRing =
 const SectionHead = ({ index, title, to, linkLabel }) => (
   <ScrollReveal variant="fadeUp" className="border-b border-white/12 pb-5">
     <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">{index}</p>
-    <div className="mt-2 flex items-baseline justify-between gap-4">
-      <h2 className="font-display text-4xl font-semibold tracking-tight text-white uppercase sm:text-5xl">
+    <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+      <h2 className="font-display text-3xl font-semibold tracking-tight text-white uppercase sm:text-4xl lg:text-5xl">
         {title}
       </h2>
       <Link
@@ -423,7 +423,7 @@ const TelemetryShowcaseSection = () => {
             <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">
               02 / Seamless Calibration
             </p>
-            <h2 className="mt-3 font-display text-5xl leading-[0.94] font-semibold tracking-tight text-white uppercase sm:text-6xl">
+            <h2 className="mt-3 font-display text-4xl leading-[0.94] font-semibold tracking-tight text-white uppercase sm:text-5xl lg:text-6xl">
               The Evolution of Horology
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-mist sm:text-base">
@@ -680,7 +680,7 @@ export const HomePage = () => {
             <motion.div variants={heroParent} initial="hidden" animate="show">
               <motion.h1
                 variants={heroChild}
-                className="max-w-[11ch] font-display text-6xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-[5.5rem]"
+                className="max-w-[11ch] font-display text-[2.75rem] leading-[0.92] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-[5.5rem]"
               >
                 Time That Powers Human Precision.
               </motion.h1>
@@ -713,7 +713,7 @@ export const HomePage = () => {
 
               <motion.div
                 variants={heroChild}
-                className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5 font-mono"
+                className="mt-10 grid max-w-md grid-cols-3 gap-2.5 border-t border-white/10 pt-5 font-mono sm:gap-4"
               >
                 <div>
                   <p className="text-[10px] tracking-widest text-mist uppercase">Delivery</p>
@@ -768,7 +768,7 @@ export const HomePage = () => {
                   <p className="font-mono text-[10px] font-semibold tracking-[0.24em] text-neutral-500 uppercase">
                     03 / Standards
                   </p>
-                  <h2 className="mt-3 font-display text-5xl leading-[0.94] font-bold tracking-tight text-neutral-950 uppercase sm:text-6xl">
+                  <h2 className="mt-3 font-display text-4xl leading-[0.94] font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
                     Elite Craftsmanship
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
@@ -834,7 +834,7 @@ export const HomePage = () => {
                     <ShieldCheck className="h-4 w-4 text-emerald-300" />
                   </div>
                   <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4">
-                    <p className="font-display text-4xl font-bold text-white uppercase">
+                    <p className="font-display text-3xl font-bold text-white uppercase sm:text-4xl">
                       Cash On Delivery Across Pakistan
                     </p>
                     <p className="text-sm text-mist">
@@ -856,7 +856,7 @@ export const HomePage = () => {
                   <p className="font-mono text-[11px] tracking-[0.24em] text-neutral-500 uppercase">
                     04 / Categories
                   </p>
-                  <h2 className="mt-2 font-display text-5xl font-bold tracking-tight text-neutral-950 uppercase sm:text-6xl">
+                  <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
                     Browse By Style
                   </h2>
                 </div>
@@ -975,7 +975,7 @@ export const HomePage = () => {
               <p className="font-mono text-[11px] tracking-[0.22em] text-emerald-300 uppercase">
                 Horology Concierge
               </p>
-              <h2 className="mt-2 max-w-[18ch] font-display text-4xl leading-[0.95] font-semibold text-white uppercase sm:text-5xl">
+              <h2 className="mt-2 max-w-[18ch] font-display text-3xl leading-[0.95] font-semibold text-white uppercase sm:text-5xl">
                 Unsure about the case size or strap?
               </h2>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-mist sm:text-base">

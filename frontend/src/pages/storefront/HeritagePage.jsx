@@ -91,7 +91,7 @@ export const HeritagePage = () => {
 
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
           <div className="lg:col-span-7">
-            <h1 className="max-w-[12ch] font-display text-6xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
+            <h1 className="max-w-[12ch] font-display text-[2.75rem] leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
               Crafted For Every Hour.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-mist sm:text-lg">
@@ -158,7 +158,7 @@ export const HeritagePage = () => {
                 <p className="font-mono text-[10px] font-semibold tracking-[0.24em] text-neutral-500 uppercase">
                   02 / Our Standard
                 </p>
-                <h2 className="mt-3 font-display text-5xl leading-[0.94] font-bold tracking-tight uppercase">
+                <h2 className="mt-3 font-display text-4xl leading-[0.94] font-bold tracking-tight uppercase sm:text-5xl">
                   Built To Endure
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
@@ -233,7 +233,7 @@ export const HeritagePage = () => {
             <p className="font-mono text-[11px] tracking-[0.24em] text-neutral-500 uppercase">
               03 / Curation Pillars
             </p>
-            <h2 className="mt-2 font-display text-5xl font-bold tracking-tight uppercase sm:text-6xl">
+            <h2 className="mt-2 font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl lg:text-6xl">
               How We Select Every Piece
             </h2>
           </ScrollReveal>
@@ -264,7 +264,7 @@ export const HeritagePage = () => {
             <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">
               04 / Full Chronicle
             </p>
-            <h2 className="mt-2 font-display text-5xl font-bold tracking-tight text-white uppercase sm:text-6xl">
+            <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-white uppercase sm:text-5xl lg:text-6xl">
               {page?.title || "About Anmol Watches"}
             </h2>
           </ScrollReveal>
@@ -275,19 +275,19 @@ export const HeritagePage = () => {
               <div className="skeleton-shimmer h-36 rounded-3xl" />
             </div>
           ) : (
-            <div ref={trackRef} className="relative pl-14 sm:pl-24">
+            <div ref={trackRef} className="relative pl-12 sm:pl-24">
               <div
                 aria-hidden="true"
-                className="absolute top-2 bottom-4 left-6 w-px bg-white/15 sm:left-10"
+                className="absolute top-2 bottom-4 left-5 w-px bg-white/15 sm:left-10"
               />
               <div
                 aria-hidden="true"
-                className="absolute top-2 left-6 w-px origin-top bg-emerald-400 sm:left-10"
+                className="absolute top-2 left-5 w-px origin-top bg-emerald-400 sm:left-10"
                 style={{ height: "calc(100% - 1.5rem)", transform: `scaleY(${progress})` }}
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-6 z-20 -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out sm:left-10"
+                className="pointer-events-none absolute left-5 z-20 -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out sm:left-10"
                 style={{ top: `${Math.min(98, Math.max(2, progress * 100))}%` }}
               >
                 <MiniWatch progress={progress} />
@@ -296,10 +296,10 @@ export const HeritagePage = () => {
               <div className="space-y-10">
                 {sections.map((section, idx) => (
                   <ScrollReveal key={section.id} variant="fadeUp" amount={0.12}>
-                    <article className="glass-panel relative rounded-3xl p-7 sm:p-9">
+                    <article className="glass-panel relative rounded-3xl p-5 sm:p-9">
                       <span
                         aria-hidden="true"
-                        className="absolute top-8 -left-[2.35rem] h-2.5 w-2.5 rounded-full border border-emerald-400 bg-obsidian shadow-[0_0_12px_rgba(52,211,153,0.6)] sm:-left-[3.85rem]"
+                        className="absolute top-8 -left-[2.15rem] h-2.5 w-2.5 rounded-full border border-emerald-400 bg-obsidian shadow-[0_0_12px_rgba(52,211,153,0.6)] sm:-left-[3.85rem]"
                       />
                       {section.titleHtml && (
                         <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-white/10 pb-3.5">

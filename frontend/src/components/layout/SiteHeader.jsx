@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useCart } from "../../hooks/useCart.js";
 import { useSettings } from "../../hooks/useSettings.js";
+import { BrandLogo } from "../ui/BrandLogo.jsx";
 
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
@@ -49,9 +50,11 @@ export const SiteHeader = () => {
 
   // Close overlays whenever the route changes
   useEffect(() => {
-    setMobileOpen(false);
-    setSearchOpen(false);
-    setCatsOpen(false);
+    queueMicrotask(() => {
+      setMobileOpen(false);
+      setSearchOpen(false);
+      setCatsOpen(false);
+    });
   }, [location.pathname, location.search]);
 
   // Lock page scroll while the drawer is open; Escape closes overlays
@@ -143,35 +146,8 @@ export const SiteHeader = () => {
               <Menu className="h-5 w-5" />
             </button>
 
-            <Link to="/" className={`group flex min-w-0 items-center gap-2.5 rounded-xl ${focusRing}`}>
-              {/* Logo */}
-              <svg
-                viewBox="0 0 400 400"
-                aria-hidden="true"
-                className="h-10 w-10 shrink-0 transition duration-500 motion-safe:group-hover:scale-110"
-              >
-                <circle cx="200" cy="200" r="188" fill="#111111" stroke="#00d492" strokeWidth="12" />
-                <path
-                  fill="#ffffff"
-                  d="M188 72h26l84 230h-48zM194 76l12 5-78 221h-14zM86 298h62v10H86zM226 298h90v10h-90z"
-                />
-                <path
-                  d="M200 252l-46-30M200 252l72-50"
-                  stroke="#00d492"
-                  strokeWidth="14"
-                  strokeLinecap="round"
-                  className="origin-[200px_252px] transition-transform duration-700 motion-safe:group-hover:rotate-[360deg]"
-                />
-                <circle cx="200" cy="252" r="14" fill="#00d492" />
-              </svg>
-              <span className="min-w-0 leading-none">
-                <span className="block truncate font-sans text-lg font-semibold tracking-tight text-ivory sm:text-xl">
-                  {storeName}
-                </span>
-                <span className="hidden font-mono text-[9px] tracking-[0.26em] text-mist/80 uppercase sm:block">
-                  Horology • Calibre PK
-                </span>
-              </span>
+            <Link to="/" aria-label={storeName} className={`group flex min-w-0 items-center rounded-xl py-1 ${focusRing}`}>
+              <BrandLogo markClassName="h-9 w-9 shrink-0 transition duration-500 motion-safe:group-hover:scale-105 sm:h-10 sm:w-10" />
             </Link>
           </div>
 
@@ -394,7 +370,7 @@ export const SiteHeader = () => {
               }}
             >
               <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4">
-                <span className="truncate font-serif text-xl font-semibold text-ivory">{storeName}</span>
+                <BrandLogo markClassName="h-8 w-8" />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}

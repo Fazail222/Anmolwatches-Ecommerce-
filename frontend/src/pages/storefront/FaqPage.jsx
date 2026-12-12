@@ -118,7 +118,7 @@ export const FaqPage = () => {
       {/* Header */}
       <section className="arch-grid border-b border-white/10 bg-[#050505] pt-14 pb-12 sm:pt-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-6xl leading-[0.92] font-bold tracking-tight text-white uppercase sm:text-7xl">
+          <h1 className="font-display text-4xl leading-[0.94] font-bold tracking-tight text-white uppercase sm:text-6xl lg:text-7xl">
             {page?.title || "Frequently Asked Questions"}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
@@ -303,11 +303,11 @@ export const FaqPage = () => {
 
         {/* Concierge CTA Card */}
         <ScrollReveal variant="fadeUp" className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="border border-white bg-white p-8 text-neutral-950 lg:col-span-7">
+          <div className="border border-white bg-white p-6 text-neutral-950 sm:p-8 lg:col-span-7">
             <p className="font-mono text-[10px] font-semibold tracking-[0.22em] text-neutral-500 uppercase">
               02 / Personal Guidance
             </p>
-            <h2 className="mt-2 font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase sm:text-5xl">
               Still Have A Question?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-neutral-600">

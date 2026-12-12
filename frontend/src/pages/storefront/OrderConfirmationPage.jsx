@@ -88,14 +88,14 @@ export const OrderConfirmationPage = () => {
 
           <div className="mt-4 divide-y divide-white/8">
             {order.items?.map((item) => (
-              <div key={item.productId} className="flex items-center justify-between py-3 text-sm">
-                <div>
-                  <p className="font-medium text-ivory">{item.name}</p>
+              <div key={item.productId} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-ivory">{item.name}</p>
                   <p className="font-mono text-xs text-mist">
                     {item.quantity} × {formatPKR(item.unitPrice)}
                   </p>
                 </div>
-                <span className="font-mono font-semibold text-ivory">
+                <span className="shrink-0 font-mono font-semibold text-ivory">
                   {formatPKR(item.lineTotal)}
                 </span>
               </div>

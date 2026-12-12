@@ -9,13 +9,13 @@ import {
   Package,
   Settings,
   ShoppingCart,
-  Watch,
   X,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
+import { BrandMark } from "../ui/BrandLogo.jsx";
 
 const ADMIN_NAV = [
   { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
@@ -43,12 +43,10 @@ export const AdminLayout = () => {
     <div className="flex h-full flex-col p-5">
       <div className="flex items-center justify-between border-b border-white/10 pb-4">
         <Link to="/admin" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/40 bg-gold/15 text-gold">
-            <Watch className="h-5 w-5" />
-          </span>
+          <BrandMark className="h-9 w-9 shrink-0" />
           <div>
             <p className="font-serif text-lg font-semibold text-ivory leading-none">Anmol Admin</p>
-            <p className="mt-0.5 text-[10px] tracking-widest text-gold uppercase">Control Deck</p>
+            <p className="mt-0.5 text-[10px] tracking-widest text-emerald-400 uppercase">Control Deck</p>
           </div>
         </Link>
         <button
@@ -137,7 +135,10 @@ export const AdminLayout = () => {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-serif text-lg font-semibold text-ivory">Anmol Admin</span>
+          <div className="flex items-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="font-serif text-lg font-semibold text-ivory">Anmol Admin</span>
+          </div>
           <span className="w-9" />
         </header>
 

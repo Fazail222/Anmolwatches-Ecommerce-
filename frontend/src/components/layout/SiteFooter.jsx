@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { useSettings } from "../../hooks/useSettings.js";
+import { BrandLogo } from "../ui/BrandLogo.jsx";
 import { WhatsAppButton } from "../ui/WhatsAppButton.jsx";
 
 const canvasTexture = (draw) => {
@@ -71,9 +72,25 @@ const buildWatch = (name) => {
 
   add(new THREE.CylinderGeometry(2, 2, 0.55, 96).rotateX(Math.PI / 2), brushed);
   add(new THREE.TorusGeometry(1.89, 0.13, 32, 128), steel, 0, 0, 0.29);
-  add(new THREE.CircleGeometry(1.78, 96), new THREE.MeshStandardMaterial({ map: dialTexture(name), roughness: 0.55, metalness: 0.2 }), 0, 0, 0.285);
-  add(new THREE.CircleGeometry(1.75, 96).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map: backTexture(name), metalness: 0.8, roughness: 0.35 }), 0, 0, -0.285);
-  add(new THREE.CylinderGeometry(0.24, 0.24, 0.34, 20).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#d9dcde", metalness: 1, roughness: 0.3, flatShading: true }), 2.14);
+  add(
+    new THREE.CircleGeometry(1.78, 96),
+    new THREE.MeshStandardMaterial({ map: dialTexture(name), roughness: 0.55, metalness: 0.2 }),
+    0,
+    0,
+    0.285
+  );
+  add(
+    new THREE.CircleGeometry(1.75, 96).rotateY(Math.PI),
+    new THREE.MeshStandardMaterial({ map: backTexture(name), metalness: 0.8, roughness: 0.35 }),
+    0,
+    0,
+    -0.285
+  );
+  add(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.34, 20).rotateZ(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: "#d9dcde", metalness: 1, roughness: 0.3, flatShading: true }),
+    2.14
+  );
 
   [-1, 1].forEach((side) => {
     [-0.95, 0.95].forEach((x) => add(new RoundedBoxGeometry(0.3, 0.95, 0.36, 4, 0.12), steel, x, side * 2, -0.08));
@@ -98,7 +115,7 @@ const buildWatch = (name) => {
     new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.1, roughness: 0.02, clearcoat: 1, depthWrite: false }),
     0,
     0,
-    0.42 - radius * Math.cos(theta),
+    0.42 - radius * Math.cos(theta)
   );
   return { watch, hands };
 };
@@ -109,15 +126,18 @@ const FooterWatch = ({ name }) => {
 
   useEffect(() => {
     const el = mount.current;
+    if (!el) return undefined;
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
-      setFailed(true);
+      queueMicrotask(() => setFailed(true));
       return undefined;
     }
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     el.appendChild(renderer.domElement);
 
@@ -125,17 +145,21 @@ const FooterWatch = ({ name }) => {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = environment.texture;
+
     const light = new THREE.DirectionalLight("#ffffff", 1.5);
     light.position.set(-4, 5, 6);
     scene.add(light);
+
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.z = 14;
+
     const { watch, hands } = buildWatch(name);
     scene.add(watch);
 
     const view = { x: -0.25, y: -0.45, drag: null, visible: false };
     let frame;
     let timer;
+
     const render = () => {
       const now = new Date();
       const s = now.getSeconds() + (reduce ? 0 : now.getMilliseconds() / 1000);
@@ -147,20 +171,28 @@ const FooterWatch = ({ name }) => {
       watch.rotation.y += (view.y + sway - watch.rotation.y) * (reduce ? 1 : 0.1);
       renderer.render(scene, camera);
     };
+
     const loop = () => {
       if (view.visible) render();
       frame = requestAnimationFrame(loop);
     };
 
     const resize = new ResizeObserver(() => {
-      const { clientWidth: w, clientHeight: h } = el;
-      renderer.setSize(w, h);
+      const w = Math.max(el.clientWidth, 1);
+      const h = Math.max(el.clientHeight, 1);
+      renderer.setSize(w, h, false);
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       render();
     });
     resize.observe(el);
-    const seen = new IntersectionObserver(([entry]) => (view.visible = entry.isIntersecting));
+
+    const seen = new IntersectionObserver(([entry]) => {
+      view.visible = entry.isIntersecting;
+      if (view.visible) render();
+    });
     seen.observe(el);
 
     const turn = (dx, dy) => {
@@ -168,24 +200,32 @@ const FooterWatch = ({ name }) => {
       view.x = THREE.MathUtils.clamp(view.x + dy, -0.9, 0.9);
       if (reduce) render();
     };
+
     const down = (e) => {
       view.drag = [e.clientX, e.clientY];
-      el.setPointerCapture(e.pointerId);
+      el.setPointerCapture?.(e.pointerId);
     };
+
     const move = (e) => {
       if (!view.drag) return;
       turn((e.clientX - view.drag[0]) * 0.012, (e.clientY - view.drag[1]) * 0.008);
       view.drag = [e.clientX, e.clientY];
     };
-    const up = () => (view.drag = null);
+
+    const up = () => {
+      view.drag = null;
+    };
+
     const key = (e) => {
       const step = { ArrowLeft: [-0.3, 0], ArrowRight: [0.3, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
       if (!step) return;
       e.preventDefault();
       turn(...step);
     };
+
     const events = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up, keydown: key };
     Object.entries(events).forEach(([type, fn]) => el.addEventListener(type, fn));
+
     if (reduce) timer = setInterval(render, 1000);
     else loop();
 
@@ -207,7 +247,13 @@ const FooterWatch = ({ name }) => {
     };
   }, [name]);
 
-  if (failed) return <p className="py-24 text-center text-sm text-mist">3D view is not available on this device.</p>;
+  if (failed) {
+    return (
+      <p className="flex h-[250px] items-center justify-center px-4 text-center text-sm text-mist sm:h-[420px] lg:h-[540px]">
+        3D view is not available on this device.
+      </p>
+    );
+  }
 
   return (
     <div
@@ -215,7 +261,7 @@ const FooterWatch = ({ name }) => {
       tabIndex={0}
       role="img"
       aria-label={`3D ${name} watch. Drag or use arrow keys to rotate.`}
-      className="h-[440px] w-full cursor-grab overflow-hidden outline-none focus-visible:ring-1 focus-visible:ring-emerald-300 active:cursor-grabbing sm:h-[560px]"
+      className="h-[250px] w-full cursor-grab overflow-hidden rounded-2xl outline-none focus-visible:ring-1 focus-visible:ring-emerald-300 active:cursor-grabbing sm:h-[420px] md:h-[480px] lg:h-[540px]"
       style={{ touchAction: "pan-y" }}
     />
   );
@@ -239,53 +285,86 @@ export const SiteFooter = () => {
   const footerRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: footerRef, offset: ["start end", "end end"] });
-  const wordmarkY = useTransform(scrollYProgress, [0, 1], [48, 0]);
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const storeName = settings.storeName || "Anmol Watches";
 
   return (
-    <footer ref={footerRef} className="relative mt-20 overflow-hidden border-t border-white/10 bg-[#050505] pt-16 sm:pt-24">
+    <footer
+      ref={footerRef}
+      className="relative mt-14 overflow-x-clip border-t border-white/10 bg-[#050505] pt-12 sm:mt-20 sm:pt-20 lg:pt-24"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+    >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 pb-12 lg:grid-cols-2">
-          <div>
-            <h2 className="max-w-[12ch] font-display text-5xl leading-[0.95] font-bold text-white uppercase sm:text-7xl">
+        <div className="grid grid-cols-1 items-center gap-8 pb-10 sm:gap-10 sm:pb-12 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0">
+            <BrandLogo variant="stacked" markClassName="h-12 w-12 sm:h-14 sm:w-14" className="mb-5 items-start text-left sm:mb-7" />
+
+            <h2 className="max-w-[12ch] font-display text-3xl leading-[0.98] font-bold text-white uppercase sm:text-5xl md:text-6xl lg:text-7xl">
               Find your next watch
             </h2>
-            <p className="mt-5 max-w-md text-mist">
+
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-mist sm:mt-5 sm:text-base">
               Every piece is checked before dispatch and delivered across Pakistan with cash on delivery.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/shop" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-neutral-950 uppercase hover:bg-neutral-200">
-                Shop collection <ArrowUpRight className="h-4 w-4" />
+
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                to="/shop"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold text-neutral-950 uppercase transition hover:bg-neutral-200 sm:w-auto sm:justify-start"
+              >
+                Shop collection <ArrowUpRight className="h-4 w-4 shrink-0" />
               </Link>
-              <WhatsAppButton label="Chat on WhatsApp" className="rounded-full px-5 py-3 text-xs" />
+              <WhatsAppButton
+                label="Chat on WhatsApp"
+                className="w-full justify-center rounded-full px-5 py-3 text-xs sm:w-auto sm:justify-start"
+              />
             </div>
-            <div className="mt-10 space-y-3 border-t border-white/10 pt-6 text-sm text-mist">
+
+            <div className="mt-8 space-y-3 border-t border-white/10 pt-5 text-xs text-mist sm:mt-10 sm:pt-6 sm:text-sm">
               {settings.contactPhone && (
-                <a href={`tel:${settings.contactPhone}`} className="flex items-center gap-3 hover:text-white">
-                  <Phone className="h-4 w-4 text-emerald-300" /> {settings.contactPhone}
+                <a
+                  href={`tel:${settings.contactPhone}`}
+                  className="flex min-w-0 items-center gap-3 py-0.5 transition hover:text-white"
+                >
+                  <Phone className="h-4 w-4 shrink-0 text-emerald-300" />
+                  <span className="truncate">{settings.contactPhone}</span>
                 </a>
               )}
               {settings.contactEmail && (
-                <a href={`mailto:${settings.contactEmail}`} className="flex items-center gap-3 hover:text-white">
-                  <Mail className="h-4 w-4 text-emerald-300" /> {settings.contactEmail}
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="flex min-w-0 items-center gap-3 py-0.5 transition hover:text-white"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-emerald-300" />
+                  <span className="break-all sm:truncate">{settings.contactEmail}</span>
                 </a>
               )}
-              {settings.warrantySummary && <p>{settings.warrantySummary}</p>}
+              {settings.warrantySummary && (
+                <p className="leading-relaxed text-mist/90">{settings.warrantySummary}</p>
+              )}
             </div>
           </div>
-          <div className="bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_68%)]">
+
+          <div className="min-w-0 bg-[radial-gradient(circle,rgba(52,211,153,0.18),transparent_68%)]">
             <FooterWatch name={storeName} />
-            <p className="text-center text-xs text-mist">Drag to turn the watch</p>
+            <p className="mt-1 text-center text-[11px] text-mist sm:mt-2 sm:text-xs">
+              Drag or use arrow keys to turn the watch
+            </p>
           </div>
         </div>
 
-        <nav className="flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 py-6 text-sm text-mist">
-          {LINKS.map(([text, to]) => (
-            <Link key={to} to={to} className="hover:text-white">
-              {text}
-            </Link>
-          ))}
-          <span className="lg:ml-auto">
+        <nav
+          aria-label="Footer"
+          className="flex flex-col gap-4 border-t border-white/10 py-5 text-xs text-mist sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-3 sm:py-6 sm:text-sm"
+        >
+          <div className="flex flex-wrap gap-x-4 gap-y-2.5 sm:gap-x-6 sm:gap-y-3">
+            {LINKS.map(([text, to]) => (
+              <Link key={to} to={to} className="py-0.5 transition hover:text-white">
+                {text}
+              </Link>
+            ))}
+          </div>
+          <span className="text-mist/80 sm:ml-auto">
             © {new Date().getFullYear()} {storeName}
           </span>
         </nav>
@@ -294,7 +373,7 @@ export const SiteFooter = () => {
       <motion.p
         aria-hidden="true"
         style={reduceMotion ? undefined : { y: wordmarkY }}
-        className="pointer-events-none -mb-[0.18em] text-center text-[23vw] leading-[0.8] font-bold tracking-[-0.04em] text-white select-none"
+        className="pointer-events-none -mb-[0.16em] overflow-hidden text-center text-[21vw] leading-[0.82] font-bold tracking-[-0.04em] text-white select-none sm:text-[23vw] sm:leading-[0.8]"
       >
         {storeName.split(" ")[0]}
       </motion.p>

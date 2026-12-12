@@ -5,11 +5,12 @@ import { CartDrawer } from "./CartDrawer.jsx";
 import { SiteFooter } from "./SiteFooter.jsx";
 import { SiteHeader } from "./SiteHeader.jsx";
 
-const HIDE_FLOATING_WA = new Set(["/login", "/register"]);
+const HIDE_FLOATING_WA = new Set(["/login", "/register", "/checkout"]);
 
 export const StoreLayout = () => {
   const { pathname } = useLocation();
-  const showFloatingWhatsApp = !HIDE_FLOATING_WA.has(pathname);
+  const showFloatingWhatsApp =
+    !HIDE_FLOATING_WA.has(pathname) && !pathname.startsWith("/product/");
 
   return (
     <div className="flex min-h-screen flex-col bg-obsidian text-ivory">
