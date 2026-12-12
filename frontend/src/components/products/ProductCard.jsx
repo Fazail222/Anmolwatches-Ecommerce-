@@ -71,9 +71,10 @@ export const ProductCard = ({ product, index = 0 }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.48, delay: Math.min(index * 0.06, 0.28), ease: [0.22, 1, 0.36, 1] }}
       className="h-full"
     >
       <article
@@ -81,7 +82,7 @@ export const ProductCard = ({ product, index = 0 }) => {
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         style={{ transformStyle: "preserve-3d" }}
-        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-slatecard/95 to-obsidian/95 shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-[transform,border-color,box-shadow] duration-200 ease-out will-change-transform hover:border-gold/45 hover:shadow-[0_24px_48px_rgba(0,0,0,0.72),0_0_24px_rgba(212,175,55,0.08)]"
+        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#131313] to-[#070707] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-[transform,border-color,box-shadow] duration-200 ease-out will-change-transform hover:border-emerald-400/45 hover:shadow-[0_24px_48px_rgba(0,0,0,0.78),0_0_26px_rgba(52,211,153,0.1)]"
       >
         {/* Sapphire crystal specular glare overlay */}
         <div
@@ -134,12 +135,12 @@ export const ProductCard = ({ product, index = 0 }) => {
           {/* Top badges */}
           <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
             {product.isFeatured && (
-              <span className="rounded-full border border-gold/45 bg-obsidian/85 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-gold-light uppercase backdrop-blur-md">
+              <span className="rounded-full border border-white/25 bg-obsidian/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-ivory uppercase backdrop-blur-md">
                 Featured
               </span>
             )}
             {hasSale && (
-              <span className="rounded-full border border-amber-300/40 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-amber-200 uppercase backdrop-blur-md">
+              <span className="rounded-full border border-white/25 bg-obsidian/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-ivory uppercase backdrop-blur-md">
                 Offer
               </span>
             )}
@@ -185,10 +186,10 @@ export const ProductCard = ({ product, index = 0 }) => {
               type="button"
               disabled={isOutOfStock}
               onClick={handleQuickAdd}
-              className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase transition duration-200 ${
+              className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full border px-3 py-2.5 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-200 ${
                 added
                   ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                  : "border-gold/35 bg-gold/10 text-gold-light hover:border-gold hover:bg-gold hover:text-obsidian"
+                  : "border-white/20 bg-white/[0.04] text-ivory hover:border-white hover:bg-white hover:text-neutral-950"
               } disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-white/5 disabled:text-mist/50`}
             >
               {isOutOfStock ? (

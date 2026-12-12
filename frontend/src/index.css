@@ -21,44 +21,25 @@
   --color-gold-light: #ffffff;
   --color-gold-deep: #737373;
 
-  /* Secondary accent: greys (names kept for compatibility) */
-  --color-emerald-dial: #262626;
-  --color-emerald-glow: #8a8a8a;
+  /* Secondary accent: Avera biometric emerald */
+  --color-emerald-dial: #163f2e;
+  --color-emerald-glow: #34d399;
 
-  /* Status, in greys */
-  --color-crimson: #8a8a8a;
-  --color-amber-brass: #bdbdbd;
+  /* Status accents */
+  --color-crimson: #ef4444;
+  --color-amber-brass: #fb923c;
 
-  /* Semantic stock colors: in stock bright, low stock mid, out of stock dim */
-  --color-stock-in: #ffffff;
-  --color-stock-low: #bdbdbd;
-  --color-stock-out: #737373;
+  /* Semantic stock colors */
+  --color-stock-in: #34d399;
+  --color-stock-low: #fb923c;
+  --color-stock-out: #ef4444;
 
-  /* Tailwind's green and emerald scales remapped to grey, so "In stock" badges turn monochrome */
-  --color-green-50: #fafafa;
-  --color-green-100: #f5f5f5;
-  --color-green-200: #e5e5e5;
-  --color-green-300: #d4d4d4;
-  --color-green-400: #e5e5e5;
-  --color-green-500: #a3a3a3;
-  --color-green-600: #737373;
-  --color-green-700: #525252;
-  --color-green-800: #404040;
-  --color-green-900: #262626;
-  --color-green-950: #171717;
+  /* Biometric / Precision Accents (Avera-inspired) */
+  --color-emerald-precision: #34d399;
+  --color-amber-precision: #f97316;
+  --color-cobalt-precision: #3b82f6;
 
-  --color-emerald-50: #fafafa;
-  --color-emerald-100: #f5f5f5;
-  --color-emerald-200: #e5e5e5;
-  --color-emerald-300: #d4d4d4;
-  --color-emerald-400: #e5e5e5;
-  --color-emerald-500: #a3a3a3;
-  --color-emerald-600: #737373;
-  --color-emerald-700: #525252;
-  --color-emerald-800: #404040;
-  --color-emerald-900: #262626;
-  --color-emerald-950: #171717;
-
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -127,10 +108,24 @@
 }
 
 .glass-panel {
-  background: rgba(10, 10, 10, 0.8);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 14, 14, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+.arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.07) 1px, transparent 1px);
+  background-size: 96px 96px;
 }
 
 .tabular-nums {

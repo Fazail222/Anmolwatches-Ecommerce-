@@ -125,6 +125,11 @@ router.patch(
   orderController.updateOrderNotes
 );
 router.post("/orders/:id/cancel", validate(cancelOrderSchema), orderController.cancelOrder);
+router.delete(
+  "/orders/:id",
+  validate({ params: objectIdParamSchema }),
+  orderController.deleteOrder
+);
 
 // Inventory
 router.get("/inventory", validate(adminInventoryQuerySchema), inventoryController.listInventory);

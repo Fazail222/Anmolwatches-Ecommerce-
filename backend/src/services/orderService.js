@@ -514,3 +514,48 @@ export const updateOrderNotes = async (orderId, { adminNote }) => {
   }
   return order;
 };
+
+export const deleteAdminOrder = async (orderId, adminId = null) =>
+  runInTransaction(async (session) => {
+    const order = await Order.findById(orderId, null, session ? { session } : {});
+    if (!order) {
+      throw notFoundError("Order not found", "ORDER_NOT_FOUND");
+    }
+
+    const shouldRestock =
+      Boolean(order.stockReserved) &&
+      ["pending", "confirmed", "processing"].includes(order.orderStatus);
+
+    if (shouldRestock) {
+      const releaseLogs = [];
+      for (const item of order.items) {
+        const updatedProduct = await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { stock: item.quantity } },
+          { returnDocument: "after", ...(session ? { session } : {}) }
+        );
+        if (updatedProduct) {
+          releaseLogs.push({
+            productId: updatedProduct._id,
+            delta: item.quantity,
+            stockAfter: updatedProduct.stock,
+            reason: "order_release",
+            orderId: null,
+            note: `Released from deleted order ${order.orderNumber}`,
+            actorAdminId: adminId,
+          });
+        }
+      }
+      if (releaseLogs.length > 0) {
+        await InventoryLog.insertMany(releaseLogs, session ? { session } : {});
+      }
+    }
+
+    await Order.deleteOne({ _id: order._id }, session ? { session } : {});
+
+    return {
+      deletedOrderId: order._id,
+      orderNumber: order.orderNumber,
+      restocked: shouldRestock,
+    };
+  });

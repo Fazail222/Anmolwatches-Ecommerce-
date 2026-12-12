@@ -123,6 +123,7 @@ export const api = {
   updateAdminOrderTracking: (id, data) => http.patch(`/admin/orders/${id}/tracking`, data),
   updateAdminOrderNotes: (id, data) => http.patch(`/admin/orders/${id}/notes`, data),
   cancelAdminOrder: (id, data) => http.post(`/admin/orders/${id}/cancel`, data),
+  deleteAdminOrder: (id) => http.delete(`/admin/orders/${id}`),
 
   // Admin Inventory
   getAdminInventory: (params) => http.get("/admin/inventory", { params: cleanParams(params) }),

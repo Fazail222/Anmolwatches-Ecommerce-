@@ -1,6 +1,6 @@
-import { ArrowLeft, Ban, Save, Truck } from "lucide-react";
+import { ArrowLeft, Ban, Save, Trash2, Truck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog.jsx";
 import { FormField, inputClass } from "../../components/ui/FormField.jsx";
 import { PageTransition } from "../../components/ui/PageTransition.jsx";
@@ -16,6 +16,7 @@ import {
 
 export const AdminOrderDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { success, error: toastError } = useToast();
 
   const [order, setOrder] = useState(null);
@@ -29,6 +30,7 @@ export const AdminOrderDetailPage = () => {
   const [adminNote, setAdminNote] = useState("");
 
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const loadOrder = useCallback(async () => {
@@ -155,6 +157,24 @@ export const AdminOrderDetailPage = () => {
     }
   };
 
+  const handleDeleteOrder = async () => {
+    setBusy(true);
+    try {
+      const res = await api.deleteAdminOrder(id);
+      setDeleteOpen(false);
+      success(
+        res.data?.restocked
+          ? `Order ${order.orderNumber} deleted and stock restored`
+          : `Order ${order.orderNumber} deleted`
+      );
+      navigate("/admin/orders", { replace: true });
+    } catch (err) {
+      toastError(err.message || "Failed to delete order");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return <div className="skeleton-shimmer h-96 rounded-2xl" />;
   }
@@ -186,15 +206,24 @@ export const AdminOrderDetailPage = () => {
           <p className="mt-1 text-xs text-mist">Placed {formatDateTime(order.createdAt)}</p>
         </div>
 
-        {canCancel && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canCancel && (
+            <button
+              type="button"
+              onClick={() => setCancelOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-brass/40 bg-amber-brass/10 px-4 py-2.5 text-xs font-bold text-amber-brass hover:bg-amber-brass hover:text-obsidian"
+            >
+              <Ban className="h-4 w-4" /> Cancel &amp; Restock
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setCancelOpen(true)}
+            onClick={() => setDeleteOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-crimson/50 bg-crimson/15 px-4 py-2.5 text-xs font-bold text-crimson hover:bg-crimson hover:text-white"
           >
-            <Ban className="h-4 w-4" /> Cancel &amp; Restock
+            <Trash2 className="h-4 w-4" /> Delete Order
           </button>
-        )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -419,6 +448,16 @@ export const AdminOrderDetailPage = () => {
         loading={busy}
         onConfirm={handleCancelOrder}
         onCancel={() => setCancelOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title={`Permanently Delete Order ${order.orderNumber}?`}
+        description="This permanently deletes the order from the database. If the order is still unshipped (pending, confirmed, or processing), reserved stock will be returned to inventory."
+        confirmLabel="Delete Permanently"
+        loading={busy}
+        onConfirm={handleDeleteOrder}
+        onCancel={() => setDeleteOpen(false)}
       />
     </PageTransition>
   );

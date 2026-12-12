@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Menu, Search, ShoppingBag, User, Watch, X } from "lucide-react";
+import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -15,9 +15,9 @@ const NAV_LINKS = [
 ];
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d492]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian";
 
-const iconBtn = `inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-charcoal/70 text-mist transition hover:border-gold/40 hover:text-gold-light ${focusRing}`;
+const iconBtn = `inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-charcoal/70 text-mist transition duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 hover:border-[#00d492]/40 hover:text-[#00d492] ${focusRing}`;
 
 export const SiteHeader = () => {
   const { settings, categories = [] } = useSettings();
@@ -32,6 +32,7 @@ export const SiteHeader = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [hovered, setHovered] = useState(null);
   const catsTimer = useRef(null);
 
   const storeName = settings.storeName || "Anmol Watches";
@@ -85,18 +86,30 @@ export const SiteHeader = () => {
     catsTimer.current = setTimeout(() => setCatsOpen(false), 120);
   };
 
+  const list = { show: { transition: { staggerChildren: reduceMotion ? 0 : 0.05, delayChildren: reduceMotion ? 0 : 0.08 } } };
+  const item = { hidden: reduceMotion ? {} : { opacity: 0, x: -12 }, show: { opacity: 1, x: 0 } };
+
   const fade = reduceMotion
     ? { initial: false, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { opacity: 0, y: -6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 } };
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-50 border-b gold-hairline backdrop-blur-xl transition-colors duration-300 ${
+      <motion.header
+        initial={reduceMotion ? false : { y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className={`sticky top-0 z-50 border-b border-[#00d492]/25 backdrop-blur-xl transition-colors duration-300 ${
           scrolled ? "bg-obsidian/95 shadow-lg shadow-black/30" : "bg-obsidian/80"
         }`}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
+        {/* Green glow along the bottom edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-[#00d492] to-transparent"
+        />
+
         {/* Announcement bar: collapses on scroll, shorter copy on phones */}
         <div
           className={`overflow-hidden border-b border-white/5 bg-charcoal/80 text-center text-[10px] tracking-[0.18em] text-mist uppercase transition-all duration-300 sm:text-[11px] ${
@@ -106,7 +119,7 @@ export const SiteHeader = () => {
           <span>Cash on delivery across Pakistan</span>
           <span className="hidden sm:inline">
             {" "}
-            <span className="text-gold/60">•</span>{" "}
+            <span className="text-mist/60">•</span>{" "}
             {threshold
               ? `Free shipping over PKR ${threshold.toLocaleString("en-PK")}`
               : "1-year movement warranty"}
@@ -131,37 +144,69 @@ export const SiteHeader = () => {
             </button>
 
             <Link to="/" className={`group flex min-w-0 items-center gap-2.5 rounded-xl ${focusRing}`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/20 to-emerald-dial/30 text-gold transition group-hover:scale-105">
-                <Watch className="h-5 w-5" />
-              </span>
+              {/* Logo */}
+              <svg
+                viewBox="0 0 400 400"
+                aria-hidden="true"
+                className="h-10 w-10 shrink-0 transition duration-500 motion-safe:group-hover:scale-110"
+              >
+                <circle cx="200" cy="200" r="188" fill="#111111" stroke="#00d492" strokeWidth="12" />
+                <path
+                  fill="#ffffff"
+                  d="M188 72h26l84 230h-48zM194 76l12 5-78 221h-14zM86 298h62v10H86zM226 298h90v10h-90z"
+                />
+                <path
+                  d="M200 252l-46-30M200 252l72-50"
+                  stroke="#00d492"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  className="origin-[200px_252px] transition-transform duration-700 motion-safe:group-hover:rotate-[360deg]"
+                />
+                <circle cx="200" cy="252" r="14" fill="#00d492" />
+              </svg>
               <span className="min-w-0 leading-none">
-                <span className="block truncate font-serif text-lg font-semibold tracking-wide text-ivory sm:text-xl">
+                <span className="block truncate font-sans text-lg font-semibold tracking-tight text-ivory sm:text-xl">
                   {storeName}
                 </span>
-                <span className="hidden text-[9px] tracking-[0.26em] text-gold/80 uppercase sm:block">
-                  Horology • Pakistan
+                <span className="hidden font-mono text-[9px] tracking-[0.26em] text-mist/80 uppercase sm:block">
+                  Horology • Calibre PK
                 </span>
               </span>
             </Link>
           </div>
 
           {/* Desktop navigation */}
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex xl:gap-3">
+          <nav aria-label="Main" onMouseLeave={() => setHovered(null)} className="hidden items-center gap-1 lg:flex xl:gap-3">
             {NAV_LINKS.map((link) => {
               const showCats = link.hasCategories && categories.length > 0;
               return (
                 <div
                   key={link.to}
                   className="relative"
-                  onMouseEnter={showCats ? openCats : undefined}
+                  onMouseEnter={() => {
+                    setHovered(link.to);
+                    if (showCats) openCats();
+                  }}
                   onMouseLeave={showCats ? closeCats : undefined}
                 >
+                  <AnimatePresence>
+                    {hovered === link.to && (
+                      <motion.span
+                        layoutId="header-nav-hover"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[#00d492]/10"
+                      />
+                    )}
+                  </AnimatePresence>
                   <NavLink
                     to={link.to}
                     end={link.end}
                     className={({ isActive }) =>
-                      `relative inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition ${focusRing} ${
-                        isActive ? "text-gold-light" : "text-mist hover:text-ivory"
+                      `relative inline-flex items-center gap-1 rounded-lg px-3 py-2 font-mono text-xs font-medium tracking-[0.18em] uppercase transition ${focusRing} ${
+                        isActive ? "text-white" : "text-mist hover:text-ivory"
                       }`
                     }
                   >
@@ -170,13 +215,13 @@ export const SiteHeader = () => {
                         {link.label}
                         {showCats && (
                           <ChevronDown
-                            className={`h-3.5 w-3.5 transition ${catsOpen ? "rotate-180 text-gold" : ""}`}
+                            className={`h-3.5 w-3.5 transition ${catsOpen ? "rotate-180 text-[#00d492]" : ""}`}
                           />
                         )}
                         {isActive && (
                           <motion.span
                             layoutId="header-nav-underline"
-                            className="absolute right-3 -bottom-0.5 left-3 h-0.5 rounded-full bg-gold"
+                            className="absolute right-3 -bottom-0.5 left-3 h-0.5 rounded-full bg-[#00d492]"
                           />
                         )}
                       </>
@@ -201,19 +246,25 @@ export const SiteHeader = () => {
                         transition={{ duration: 0.16 }}
                         className="absolute top-full left-1/2 w-64 -translate-x-1/2 pt-3"
                       >
-                        <div className="rounded-2xl border gold-hairline bg-charcoal/98 p-2 shadow-2xl shadow-black/50">
-                          {categories.map((cat) => (
-                            <Link
+                        <div className="rounded-2xl border border-[#00d492]/25 bg-charcoal/98 p-2 shadow-2xl shadow-black/50">
+                          {categories.map((cat, i) => (
+                            <motion.div
                               key={cat._id}
+                              initial={reduceMotion ? false : { opacity: 0, x: -8 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: i * 0.04 }}
+                            >
+                            <Link
                               to={`/shop?category=${encodeURIComponent(cat.slug)}`}
-                              className={`block rounded-xl px-3 py-2 text-sm text-mist transition hover:bg-white/5 hover:text-ivory ${focusRing}`}
+                              className={`block rounded-xl px-3 py-2 text-sm text-mist transition hover:bg-[#00d492]/10 hover:pl-5 hover:text-ivory ${focusRing}`}
                             >
                               {cat.name}
                             </Link>
+                            </motion.div>
                           ))}
                           <Link
                             to="/shop"
-                            className={`mt-1 block rounded-xl border-t border-white/10 px-3 pt-2.5 pb-2 text-sm font-medium text-gold-light hover:text-gold ${focusRing}`}
+                            className={`mt-1 block rounded-xl border-t border-white/10 px-3 pt-2.5 pb-2 text-sm font-medium text-[#00d492] hover:text-[#00d492] ${focusRing}`}
                           >
                             View all watches
                           </Link>
@@ -233,17 +284,27 @@ export const SiteHeader = () => {
               onClick={() => setSearchOpen((v) => !v)}
               aria-label={searchOpen ? "Close search" : "Search watches"}
               aria-expanded={searchOpen}
-              className={`${iconBtn} ${searchOpen ? "border-gold/50 text-gold-light" : ""}`}
+              className={`${iconBtn} ${searchOpen ? "border-[#00d492]/50 text-[#00d492]" : ""}`}
             >
-              {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={searchOpen ? "close" : "search"}
+                  initial={reduceMotion ? false : { rotate: -90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={reduceMotion ? { opacity: 0 } : { rotate: 90, opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+                </motion.span>
+              </AnimatePresence>
             </button>
 
             <Link
               to={customer ? "/account" : "/login"}
               aria-label={customer ? "My account" : "Sign in"}
-              className={`hidden h-10 items-center gap-2 rounded-xl border border-white/10 bg-charcoal/70 px-2.5 text-sm font-medium text-mist transition hover:border-gold/40 hover:text-ivory min-[400px]:inline-flex sm:px-3 ${focusRing}`}
+              className={`hidden h-10 items-center gap-2 rounded-full border border-white/12 bg-charcoal/80 px-3 text-xs font-medium text-mist transition hover:border-white/35 hover:text-ivory min-[400px]:inline-flex sm:px-3.5 ${focusRing}`}
             >
-              <User className="h-4 w-4 text-gold" />
+              <User className="h-4 w-4 text-ivory" />
               <span className="hidden max-w-[7rem] truncate md:inline">
                 {customer ? firstName : "Sign in"}
               </span>
@@ -253,9 +314,9 @@ export const SiteHeader = () => {
               type="button"
               onClick={openDrawer}
               aria-label={`Open bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
-              className={`relative inline-flex h-10 items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-2.5 text-sm font-semibold text-gold-light transition hover:bg-gold hover:text-obsidian sm:px-3 ${focusRing}`}
+              className={`relative inline-flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-xs font-bold tracking-wider text-neutral-950 uppercase transition hover:bg-[#00d492] sm:px-4 ${focusRing}`}
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Bag</span>
               {itemCount > 0 && (
                 <motion.span
@@ -263,7 +324,7 @@ export const SiteHeader = () => {
                   initial={reduceMotion ? false : { scale: 0.6 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                  className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 font-mono text-[11px] font-bold text-obsidian ring-2 ring-obsidian sm:static sm:ring-0"
+                  className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#00d492] px-1.5 font-mono text-[11px] font-bold text-neutral-950 ring-2 ring-obsidian sm:static sm:ring-0"
                 >
                   {itemCount > 99 ? "99+" : itemCount}
                 </motion.span>
@@ -286,8 +347,8 @@ export const SiteHeader = () => {
                 role="search"
                 className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 sm:px-6"
               >
-                <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-obsidian/70 px-3 focus-within:border-gold/60">
-                  <Search className="h-4 w-4 shrink-0 text-gold" />
+                <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-obsidian/70 px-3 focus-within:border-[#00d492]/60">
+                  <Search className="h-4 w-4 shrink-0 text-[#00d492]" />
                   <input
                     type="search"
                     value={searchTerm}
@@ -300,7 +361,7 @@ export const SiteHeader = () => {
                 </div>
                 <button
                   type="submit"
-                  className={`h-11 shrink-0 rounded-xl bg-gold px-4 text-sm font-semibold text-obsidian transition hover:bg-gold-light ${focusRing}`}
+                  className={`h-11 shrink-0 rounded-xl bg-[#00d492] px-4 text-sm font-semibold text-obsidian transition hover:bg-[#33e0ab] ${focusRing}`}
                 >
                   Search
                 </button>
@@ -308,7 +369,7 @@ export const SiteHeader = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
+      </motion.header>
 
       {/* Mobile drawer */}
       <AnimatePresence>
@@ -326,7 +387,7 @@ export const SiteHeader = () => {
               animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col border-r gold-hairline bg-charcoal shadow-2xl"
+              className="fixed inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col border-r border-[#00d492]/25 bg-charcoal shadow-2xl"
               style={{
                 paddingTop: "max(1.25rem, env(safe-area-inset-top))",
                 paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
@@ -346,8 +407,8 @@ export const SiteHeader = () => {
 
               <div className="flex-1 overflow-y-auto overscroll-contain px-5">
                 <form onSubmit={handleSearch} role="search" className="mt-4">
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-obsidian px-3 focus-within:border-gold">
-                    <Search className="h-4 w-4 shrink-0 text-gold" />
+                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-obsidian px-3 focus-within:border-[#00d492]">
+                    <Search className="h-4 w-4 shrink-0 text-[#00d492]" />
                     <input
                       type="search"
                       value={searchTerm}
@@ -359,32 +420,39 @@ export const SiteHeader = () => {
                   </div>
                 </form>
 
-                <nav aria-label="Mobile" className="mt-5 flex flex-col gap-1">
+                <motion.nav
+                  aria-label="Mobile"
+                  variants={list}
+                  initial="hidden"
+                  animate="show"
+                  className="mt-5 flex flex-col gap-1"
+                >
                   {NAV_LINKS.map((link) => (
+                    <motion.div key={link.to} variants={item} className="flex flex-col">
                     <NavLink
-                      key={link.to}
                       to={link.to}
                       end={link.end}
                       className={({ isActive }) =>
                         `rounded-xl px-3.5 py-3 text-[15px] font-medium transition ${focusRing} ${
-                          isActive ? "bg-gold/15 text-gold-light" : "text-mist hover:bg-white/5 hover:text-ivory"
+                          isActive ? "bg-[#00d492]/15 text-[#00d492]" : "text-mist hover:bg-white/5 hover:text-ivory"
                         }`
                       }
                     >
                       {link.label}
                     </NavLink>
+                    </motion.div>
                   ))}
-                </nav>
+                </motion.nav>
 
                 {categories.length > 0 && (
                   <div className="mt-5 border-t border-white/10 pt-4">
-                    <p className="mb-2 px-3.5 text-xs font-semibold text-gold">Shop by category</p>
+                    <p className="mb-2 px-3.5 text-xs font-semibold text-[#00d492]">Shop by category</p>
                     <div className="grid grid-cols-2 gap-1.5">
                       {categories.map((cat) => (
                         <Link
                           key={cat._id}
                           to={`/shop?category=${encodeURIComponent(cat.slug)}`}
-                          className={`truncate rounded-xl border border-white/5 px-3 py-2.5 text-sm text-mist hover:border-gold/30 hover:text-ivory ${focusRing}`}
+                          className={`truncate rounded-xl border border-white/5 px-3 py-2.5 text-sm text-mist hover:border-[#00d492]/30 hover:text-ivory ${focusRing}`}
                         >
                           {cat.name}
                         </Link>
@@ -397,7 +465,7 @@ export const SiteHeader = () => {
               <div className="border-t border-white/10 px-5 pt-4">
                 <Link
                   to={customer ? "/account" : "/login"}
-                  className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-obsidian hover:bg-gold-light ${focusRing}`}
+                  className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00d492] px-4 text-sm font-semibold text-obsidian hover:bg-[#33e0ab] ${focusRing}`}
                 >
                   <User className="h-4 w-4" />
                   {customer ? `My account (${firstName})` : "Sign in or register"}

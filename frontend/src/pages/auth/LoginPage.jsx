@@ -1,15 +1,16 @@
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { LiquidDial } from "../../components/ui/LiquidDial.jsx";
-import { PageTransition } from "../../components/ui/PageTransition.jsx";
+import { AuthShell } from "../../components/ui/AuthShell.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 
-const field =
-  "w-full border-b border-white/20 bg-transparent py-3 text-base text-ivory placeholder:text-mist/60 transition focus:border-gold focus:outline-none";
+const inputWrap =
+  "mt-1.5 flex items-center gap-3 rounded-xl border border-white/15 bg-black/60 px-3.5 transition focus-within:border-emerald-400";
+const inputEl =
+  "h-11 w-full bg-transparent text-sm text-ivory placeholder:text-mist/50 focus:outline-none";
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export const LoginPage = () => {
   const { loginCustomer } = useAuth();
@@ -39,93 +40,100 @@ export const LoginPage = () => {
   };
 
   return (
-    <PageTransition className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-      {/* Brand side: the same liquid dial as the home page */}
-      <div className="relative hidden overflow-hidden border-r border-white/10 lg:block">
-        <LiquidDial />
-        <div className="pointer-events-none relative z-10 p-14">
-          <p className="max-w-[14ch] font-serif text-5xl leading-[1.05] font-medium text-ivory">
-            Your orders, in one place.
-          </p>
-          <p className="mt-5 max-w-xs text-base leading-relaxed text-mist">
-            Track deliveries, reorder straps and keep your address saved for faster checkout.
-          </p>
+    <AuthShell
+      mode="login"
+      redirectTo={redirectTo}
+      heroTitle="Your Orders, In One Place."
+      heroCopy="Track courier dispatches, manage delivery addresses, and reorder your favourite timepieces with zero friction."
+    >
+      <h1 className="font-display text-4xl font-bold tracking-tight text-white uppercase sm:text-5xl">
+        Welcome Back
+      </h1>
+      <p className="mt-2 text-sm text-mist">
+        Sign in with the email you use for orders.
+      </p>
+
+      {errorMsg && (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl border border-crimson/40 bg-crimson/10 px-4 py-2.5 text-xs font-medium text-crimson"
+        >
+          {errorMsg}
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+        <div>
+          <label
+            htmlFor="login-email"
+            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+          >
+            Email Address
+          </label>
+          <div className={inputWrap}>
+            <Mail className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="login-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="name@example.com"
+              className={inputEl}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center justify-center px-4 py-14 sm:px-8">
-        <div className="w-full max-w-sm">
-          <h1 className="font-serif text-4xl font-medium text-ivory">Sign in</h1>
-          <p className="mt-2 text-base text-mist">Use the email you ordered with.</p>
-
-          {errorMsg && (
-            <p role="alert" className="mt-6 border-l-2 border-crimson py-1 pl-4 text-sm text-crimson">
-              {errorMsg}
-            </p>
-          )}
-
-          <form onSubmit={handleSubmit} className="mt-8 space-y-7">
-            <div>
-              <label htmlFor="login-email" className="text-sm text-mist">
-                Email
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="name@example.com"
-                className={field}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="login-password" className="text-sm text-mist">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className={`${field} pr-10`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className={`absolute top-1/2 right-0 -translate-y-1/2 p-2 text-mist transition hover:text-ivory ${focusRing}`}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
+        <div>
+          <label
+            htmlFor="login-password"
+            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+          >
+            Password
+          </label>
+          <div className={inputWrap}>
+            <Lock className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="Enter your password"
+              className={inputEl}
+            />
             <button
-              type="submit"
-              disabled={submitting}
-              className={`w-full rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-obsidian transition hover:bg-gold-light disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className={`rounded-lg p-1.5 text-mist transition hover:text-ivory ${focusRing}`}
             >
-              {submitting ? "Signing in" : "Sign in"}
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
-          </form>
-
-          <p className="mt-8 text-sm text-mist">
-            No account yet?{" "}
-            <Link
-              to={`/register?redirect=${encodeURIComponent(redirectTo)}`}
-              className={`text-gold-light underline underline-offset-4 ${focusRing}`}
-            >
-              Create one
-            </Link>
-          </p>
+          </div>
         </div>
-      </div>
-    </PageTransition>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-950 uppercase transition hover:bg-neutral-200 disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
+        >
+          {submitting ? "Signing In..." : "Sign In"}
+          {!submitting && <ArrowRight className="h-4 w-4" />}
+        </button>
+      </form>
+
+      <p className="mt-7 border-t border-white/10 pt-5 text-center text-xs text-mist">
+        New to Anmol Watches?{" "}
+        <Link
+          to={`/register?redirect=${encodeURIComponent(redirectTo)}`}
+          className={`font-semibold text-white underline underline-offset-4 hover:text-emerald-300 ${focusRing}`}
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 };

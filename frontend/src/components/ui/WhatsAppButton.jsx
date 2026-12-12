@@ -18,7 +18,7 @@ export const WhatsAppButton = ({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-emerald-glow/40 bg-emerald-dial px-4 py-3 text-sm font-semibold text-ivory shadow-xl shadow-black/50 transition hover:-translate-y-0.5 hover:bg-emerald-glow"
+        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-950/90 px-4 py-3 text-sm font-semibold text-ivory shadow-xl shadow-black/50 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-400 hover:text-neutral-950"
       >
         <MessageCircle className="h-5 w-5" />
         <span className="hidden sm:inline">WhatsApp</span>

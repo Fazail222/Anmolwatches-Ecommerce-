@@ -583,4 +583,44 @@ describe("Anmol Watches End-to-End API", () => {
     assert.equal(getPage.status, 200);
     assert.equal(getPage.body.data.content, "<p>Safe text</p>");
   });
+
+  it("allows admin to delete an order and restores stock for unfulfilled orders", async () => {
+    const watchBBefore = await Product.findById(watchBId).lean();
+    assert.equal(watchBBefore.stock, 1);
+
+    // Place a fresh pending order for watchB (quantity 1 -> stock becomes 0)
+    const newOrderRes = await customerAAgent.post("/api/v1/orders").send({
+      idempotencyKey: "delete-order-test-001",
+      items: [{ productId: watchBId, quantity: 1 }],
+      customer: {
+        fullName: "Ayesha K.",
+        phone: "03217654321",
+        city: "Lahore",
+        address: "House 12, Block B, Model Town",
+      },
+      paymentMethod: "cod",
+    });
+    assert.equal(newOrderRes.status, 201);
+    const createdOrderId = newOrderRes.body.data._id;
+
+    const watchBMid = await Product.findById(watchBId).lean();
+    assert.equal(watchBMid.stock, 0);
+
+    // Customer cannot delete orders
+    const forbiddenDelete = await customerAAgent.delete(`/api/v1/admin/orders/${createdOrderId}`);
+    assert.equal(forbiddenDelete.status, 401);
+
+    // Admin deletes the pending order -> stock restored back to 1
+    const delRes = await adminAgent.delete(`/api/v1/admin/orders/${createdOrderId}`);
+    assert.equal(delRes.status, 200);
+    assert.equal(delRes.body.success, true);
+    assert.equal(delRes.body.data.restocked, true);
+
+    const watchBAfter = await Product.findById(watchBId).lean();
+    assert.equal(watchBAfter.stock, 1);
+
+    // Deleted order is gone
+    const fetchDeleted = await adminAgent.get(`/api/v1/admin/orders/${createdOrderId}`);
+    assert.equal(fetchDeleted.status, 404);
+  });
 });

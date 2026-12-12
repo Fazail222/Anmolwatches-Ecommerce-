@@ -1,15 +1,27 @@
-import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { LiquidDial } from "../../components/ui/LiquidDial.jsx";
-import { PageTransition } from "../../components/ui/PageTransition.jsx";
+import { AuthShell } from "../../components/ui/AuthShell.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 
-const field =
-  "w-full border-b border-white/20 bg-transparent py-3 text-base text-ivory placeholder:text-mist/60 transition focus:border-gold focus:outline-none";
+const inputWrap =
+  "mt-1.5 flex items-center gap-3 rounded-xl border border-white/15 bg-black/60 px-3.5 transition focus-within:border-emerald-400";
+const inputEl =
+  "h-11 w-full bg-transparent text-sm text-ivory placeholder:text-mist/50 focus:outline-none";
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+
+const getPasswordStrength = (pw = "") => {
+  if (!pw) return { score: 0, label: "" };
+  let score = 0;
+  if (pw.length >= 8) score += 1;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+  if (/\d/.test(pw)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+  const labels = ["", "Weak", "Fair", "Good", "Strong"];
+  return { score, label: labels[score] || "Weak" };
+};
 
 export const RegisterPage = () => {
   const { registerCustomer } = useAuth();
@@ -23,6 +35,8 @@ export const RegisterPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+
+  const strength = useMemo(() => getPasswordStrength(form.password), [form.password]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,138 +62,184 @@ export const RegisterPage = () => {
   };
 
   return (
-    <PageTransition className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-      {/* Brand side: matching the login page */}
-      <div className="relative hidden overflow-hidden border-r border-white/10 lg:block">
-        <LiquidDial />
-        <div className="pointer-events-none relative z-10 p-14">
-          <p className="max-w-[14ch] font-serif text-5xl leading-[1.05] font-medium text-ivory">
-            Built to last, kept in one place.
-          </p>
-          <p className="mt-5 max-w-xs text-base leading-relaxed text-mist">
-            Create an account to track shipments, save delivery addresses and manage your timepieces.
-          </p>
-        </div>
-      </div>
+    <AuthShell
+      mode="register"
+      redirectTo={redirectTo}
+      heroTitle="Built To Last, Kept Together."
+      heroCopy="Create your collector profile to save delivery addresses, monitor courier tracking, and check out faster."
+    >
+      <h1 className="font-display text-4xl font-bold tracking-tight text-white uppercase sm:text-5xl">
+        Create Account
+      </h1>
+      <p className="mt-2 text-sm text-mist">
+        Save your details for faster Cash on Delivery checkout.
+      </p>
 
-      <div className="flex items-center justify-center px-4 py-14 sm:px-8">
-        <div className="w-full max-w-sm">
-          <h1 className="font-serif text-4xl font-medium text-ivory">Create account</h1>
-          <p className="mt-2 text-base text-mist">Save your details for faster checkout.</p>
+      {errorMsg && (
+        <p
+          role="alert"
+          className="mt-5 rounded-xl border border-crimson/40 bg-crimson/10 px-4 py-2.5 text-xs font-medium text-crimson"
+        >
+          {errorMsg}
+        </p>
+      )}
 
-          {errorMsg && (
-            <p role="alert" className="mt-6 border-l-2 border-crimson py-1 pl-4 text-sm text-crimson">
-              {errorMsg}
-            </p>
+      <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+        <div>
+          <label
+            htmlFor="register-name"
+            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+          >
+            Full Name
+          </label>
+          <div className={inputWrap}>
+            <User className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="register-name"
+              type="text"
+              required
+              autoComplete="name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Bilal Ahmed"
+              className={inputEl}
+            />
+          </div>
+          {fieldErrors.name && (
+            <p className="mt-1.5 text-xs text-crimson">{fieldErrors.name}</p>
           )}
-
-          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-            <div>
-              <label htmlFor="register-name" className="text-sm text-mist">
-                Full name
-              </label>
-              <input
-                id="register-name"
-                type="text"
-                required
-                autoComplete="name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Bilal Ahmed"
-                className={field}
-              />
-              {fieldErrors.name && (
-                <p className="mt-1.5 text-xs text-crimson">{fieldErrors.name}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="register-email" className="text-sm text-mist">
-                Email
-              </label>
-              <input
-                id="register-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="name@example.com"
-                className={field}
-              />
-              {fieldErrors.email && (
-                <p className="mt-1.5 text-xs text-crimson">{fieldErrors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="register-phone" className="text-sm text-mist">
-                Phone <span className="text-mist/60">(optional)</span>
-              </label>
-              <input
-                id="register-phone"
-                type="tel"
-                autoComplete="tel"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="03001234567"
-                className={field}
-              />
-              {fieldErrors.phone && (
-                <p className="mt-1.5 text-xs text-crimson">{fieldErrors.phone}</p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="register-password" className="text-sm text-mist">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="register-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="At least 8 characters"
-                  className={`${field} pr-10`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className={`absolute top-1/2 right-0 -translate-y-1/2 p-2 text-mist transition hover:text-ivory ${focusRing}`}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              {fieldErrors.password && (
-                <p className="mt-1.5 text-xs text-crimson">{fieldErrors.password}</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className={`w-full rounded-full bg-gold px-6 py-3.5 text-sm font-semibold text-obsidian transition hover:bg-gold-light disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
-            >
-              {submitting ? "Creating account" : "Create account"}
-            </button>
-          </form>
-
-          <p className="mt-8 text-sm text-mist">
-            Already have an account?{" "}
-            <Link
-              to={`/login?redirect=${encodeURIComponent(redirectTo)}`}
-              className={`text-gold-light underline underline-offset-4 ${focusRing}`}
-            >
-              Sign in
-            </Link>
-          </p>
         </div>
-      </div>
-    </PageTransition>
+
+        <div>
+          <label
+            htmlFor="register-email"
+            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+          >
+            Email Address
+          </label>
+          <div className={inputWrap}>
+            <Mail className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="register-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="name@example.com"
+              className={inputEl}
+            />
+          </div>
+          {fieldErrors.email && (
+            <p className="mt-1.5 text-xs text-crimson">{fieldErrors.email}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="register-phone"
+            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+          >
+            Phone <span className="text-mist/60">(Optional)</span>
+          </label>
+          <div className={inputWrap}>
+            <Phone className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="register-phone"
+              type="tel"
+              autoComplete="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="03001234567"
+              className={inputEl}
+            />
+          </div>
+          {fieldErrors.phone && (
+            <p className="mt-1.5 text-xs text-crimson">{fieldErrors.phone}</p>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="register-password"
+              className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+            >
+              Password
+            </label>
+            {strength.label && (
+              <span
+                className={`font-mono text-[10px] font-semibold uppercase ${
+                  strength.score >= 3 ? "text-emerald-300" : "text-mist"
+                }`}
+              >
+                {strength.label}
+              </span>
+            )}
+          </div>
+          <div className={inputWrap}>
+            <Lock className="h-4 w-4 shrink-0 text-mist" aria-hidden />
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="At least 8 characters"
+              className={inputEl}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className={`rounded-lg p-1.5 text-mist transition hover:text-ivory ${focusRing}`}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {/* Password strength bar */}
+          {form.password && (
+            <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4].map((step) => (
+                <span
+                  key={step}
+                  className={`h-1 rounded-full transition-colors ${
+                    strength.score >= step
+                      ? strength.score >= 3
+                        ? "bg-emerald-400"
+                        : "bg-white/75"
+                      : "bg-white/10"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+          {fieldErrors.password && (
+            <p className="mt-1.5 text-xs text-crimson">{fieldErrors.password}</p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className={`mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-950 uppercase transition hover:bg-neutral-200 disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
+        >
+          {submitting ? "Creating Account..." : "Create Account"}
+          {!submitting && <ArrowRight className="h-4 w-4" />}
+        </button>
+      </form>
+
+      <p className="mt-7 border-t border-white/10 pt-5 text-center text-xs text-mist">
+        Already have an account?{" "}
+        <Link
+          to={`/login?redirect=${encodeURIComponent(redirectTo)}`}
+          className={`font-semibold text-white underline underline-offset-4 hover:text-emerald-300 ${focusRing}`}
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 };

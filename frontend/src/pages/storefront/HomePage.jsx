@@ -1,9 +1,14 @@
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProductCard } from "../../components/products/ProductCard.jsx";
 import { PageTransition } from "../../components/ui/PageTransition.jsx";
+import {
+  CountUpMetric,
+  CrosshairDivider,
+  ScrollReveal,
+} from "../../components/ui/ScrollPrimitives.jsx";
 import { ProductGridSkeleton } from "../../components/ui/Skeletons.jsx";
 import { WhatsAppButton } from "../../components/ui/WhatsAppButton.jsx";
 import { useSettings } from "../../hooks/useSettings.js";
@@ -12,16 +17,22 @@ import { api } from "../../services/api.js";
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-light";
 
-const SectionHead = ({ title, to, linkLabel }) => (
-  <div className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-4">
-    <h2 className="font-serif text-3xl font-medium text-ivory sm:text-4xl">{title}</h2>
-    <Link
-      to={to}
-      className={`shrink-0 text-sm text-mist underline decoration-white/20 underline-offset-4 transition hover:text-ivory hover:decoration-white ${focusRing}`}
-    >
-      {linkLabel}
-    </Link>
-  </div>
+const SectionHead = ({ index, title, to, linkLabel }) => (
+  <ScrollReveal variant="fadeUp" className="border-b border-white/12 pb-5">
+    <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">{index}</p>
+    <div className="mt-2 flex items-baseline justify-between gap-4">
+      <h2 className="font-display text-4xl font-semibold tracking-tight text-white uppercase sm:text-5xl">
+        {title}
+      </h2>
+      <Link
+        to={to}
+        className={`group inline-flex shrink-0 items-center gap-1.5 font-mono text-xs tracking-[0.18em] text-mist uppercase transition hover:text-white ${focusRing}`}
+      >
+        {linkLabel}
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </Link>
+    </div>
+  </ScrollReveal>
 );
 
 const Grid = ({ items }) => (
@@ -39,10 +50,7 @@ const HOUR_NUMERALS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /**
- * 3D watch. Tilts toward the mouse, and can be dragged sideways to spin a full
- * 360° to the engraved caseback. It coasts after release and settles back on
- * the dial. All animation writes straight to the DOM, so React never
- * re-renders per frame.
+ * Interactive 3D watch with Avera-inspired emerald precision marker at 12 o'clock.
  */
 const Watch3D = ({ label }) => {
   const stage = useRef(null);
@@ -104,7 +112,6 @@ const Watch3D = ({ label }) => {
           st.spin += st.vel;
           st.vel *= 0.95;
         } else {
-          // Settle on the nearest full turn so the dial faces forward again.
           st.vel = 0;
           st.spin = lerp(st.spin, Math.round(st.spin / 360) * 360, 0.06);
         }
@@ -178,29 +185,28 @@ const Watch3D = ({ label }) => {
 
   return (
     <div className="relative flex flex-col items-center justify-center py-6 lg:py-0" aria-hidden="true">
-      {/* Soft halo */}
+      {/* Emerald + white atmospheric halo */}
       <div
-        className="pointer-events-none absolute h-[min(86vw,480px)] w-[min(86vw,480px)] rounded-full blur-3xl"
+        className="pointer-events-none absolute h-[min(86vw,490px)] w-[min(86vw,490px)] rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 55%, transparent 75%)",
+            "radial-gradient(circle, rgba(52,211,153,0.16) 0%, rgba(255,255,255,0.06) 40%, transparent 74%)",
         }}
       />
 
-      {/* Grab area: horizontal drags spin, vertical swipes still scroll on phones */}
       <div
         ref={stage}
+        data-cursor-label="Drag"
         className="relative cursor-grab select-none"
         style={{ perspective: "1200px", touchAction: "pan-y" }}
       >
         <div
           ref={body}
-          className="relative flex aspect-square w-[min(78vw,420px)] items-center justify-center"
+          className="relative flex aspect-square w-[min(74vw,400px)] items-center justify-center"
           style={{ transformStyle: "preserve-3d", transform: "rotateX(7deg) rotateY(-8deg)" }}
         >
-          <div className="absolute inset-1 rounded-full bg-black/80 blur-xl" style={{ transform: "translateZ(-28px)" }} />
+          <div className="absolute inset-1 rounded-full bg-black/85 blur-xl" style={{ transform: "translateZ(-28px)" }} />
 
-          {/* Case wall */}
           <div
             className="absolute inset-0 rounded-full border border-white/25 bg-gradient-to-br from-[#3a3a3a] via-[#141414] to-[#050505] shadow-[0_25px_60px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.35)]"
             style={{ transform: "translateZ(-10px)" }}
@@ -216,10 +222,10 @@ const Watch3D = ({ label }) => {
             }}
           />
 
-          {/* FRONT: bezel, dial, hands, crystal */}
+          {/* FRONT */}
           <div ref={front} className="absolute inset-0 flex items-center justify-center" style={{ transformStyle: "preserve-3d" }}>
             <div
-              className="absolute inset-[10px] rounded-full border-2 border-white/35 bg-gradient-to-tr from-[#0a0a0a] via-[#161616] to-[#2a2a2a] shadow-[inset_0_0_24px_rgba(0,0,0,0.9),0_0_20px_rgba(255,255,255,0.06)]"
+              className="absolute inset-[10px] rounded-full border-2 border-white/35 bg-gradient-to-tr from-[#0a0a0a] via-[#161616] to-[#2a2a2a] shadow-[inset_0_0_24px_rgba(0,0,0,0.9),0_0_24px_rgba(52,211,153,0.1)]"
               style={{ transform: "translateZ(6px)" }}
             />
 
@@ -232,6 +238,12 @@ const Watch3D = ({ label }) => {
                   "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.1) 0%, rgba(14,14,14,0.97) 58%, rgba(4,4,4,1) 100%)",
               }}
             >
+              {/* Emerald telemetry LED pill at 12 o'clock */}
+              <div
+                className="absolute top-[7.5%] left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.95)]"
+                style={{ transform: "translateZ(20px)" }}
+              />
+
               <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
                 {MINUTE_TICKS.map((deg, idx) => {
                   const isHour = idx % 5 === 0;
@@ -259,8 +271,8 @@ const Watch3D = ({ label }) => {
                     <span
                       key={num}
                       style={{ left: `${50 + 36.5 * Math.cos(rad)}%`, top: `${50 + 36.5 * Math.sin(rad)}%` }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 font-serif ${
-                        num % 3 === 0 ? "text-sm font-semibold text-white sm:text-base" : "text-xs text-ivory/60"
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 font-mono ${
+                        num % 3 === 0 ? "text-xs font-semibold text-white sm:text-sm" : "text-[10px] text-ivory/50"
                       }`}
                     >
                       {num}
@@ -271,7 +283,7 @@ const Watch3D = ({ label }) => {
 
               {label && (
                 <span
-                  className="absolute top-[27%] font-serif text-sm font-semibold tracking-wide text-ivory/90 sm:text-base"
+                  className="absolute top-[27%] font-display text-sm font-semibold tracking-[0.18em] text-ivory/90 uppercase sm:text-base"
                   style={{ transform: "translateZ(15px)" }}
                 >
                   {label}
@@ -280,7 +292,7 @@ const Watch3D = ({ label }) => {
 
               <span
                 ref={readout}
-                className="absolute bottom-[23%] font-mono text-[10px] tracking-[0.2em] text-mist/80 tabular-nums"
+                className="absolute bottom-[23%] font-mono text-[10px] tracking-[0.2em] text-emerald-300/90 tabular-nums"
                 style={{ transform: "translateZ(15px)" }}
               />
 
@@ -291,8 +303,8 @@ const Watch3D = ({ label }) => {
                 <div className="mx-auto mt-[15%] h-[35%] w-[2.2px] rounded-full bg-gradient-to-t from-neutral-300 to-white shadow-[0_6px_12px_rgba(0,0,0,0.75)]" />
               </div>
               <div ref={secondHand} className="absolute inset-0">
-                <div className="mx-auto mt-[11%] h-[45%] w-[1.2px] rounded-full bg-white/90 shadow-[0_2px_6px_rgba(255,255,255,0.35)]" />
-                <div className="mx-auto -mt-1 h-2.5 w-2.5 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.7)]" />
+                <div className="mx-auto mt-[11%] h-[45%] w-[1.2px] rounded-full bg-emerald-400 shadow-[0_2px_8px_rgba(52,211,153,0.6)]" />
+                <div className="mx-auto -mt-1 h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_2px_6px_rgba(0,0,0,0.7)]" />
               </div>
 
               <div
@@ -312,7 +324,7 @@ const Watch3D = ({ label }) => {
             />
           </div>
 
-          {/* BACK: engraved caseback with a window onto the beating balance wheel */}
+          {/* BACK */}
           <div
             ref={back}
             className="absolute inset-[6px] flex flex-col items-center justify-center rounded-full border border-white/25 opacity-0"
@@ -324,37 +336,259 @@ const Watch3D = ({ label }) => {
             }}
           >
             <div className="absolute inset-[9%] rounded-full border border-white/15" />
-            <span className="absolute top-[15%] font-serif text-base font-semibold tracking-[0.2em] text-ivory/80">
+            <span className="absolute top-[15%] font-display text-base font-semibold tracking-[0.2em] text-ivory/80 uppercase">
               {label || "Anmol Watches"}
             </span>
-            <div className="relative flex h-[42%] w-[42%] items-center justify-center rounded-full border-2 border-white/30 bg-black/70 shadow-[inset_0_0_20px_rgba(0,0,0,0.9)]">
+            <div className="relative flex h-[42%] w-[42%] items-center justify-center rounded-full border-2 border-emerald-400/30 bg-black/75 shadow-[inset_0_0_20px_rgba(0,0,0,0.9)]">
               <svg ref={balance} viewBox="0 0 100 100" className="h-[72%] w-[72%]">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="5" />
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(52,211,153,0.8)" strokeWidth="5" />
                 {[0, 45, 90, 135].map((a) => (
                   <line key={a} x1="50" y1="12" x2="50" y2="88" stroke="rgba(255,255,255,0.55)" strokeWidth="3" transform={`rotate(${a} 50 50)`} />
                 ))}
                 <circle cx="50" cy="50" r="6" fill="#fff" />
               </svg>
             </div>
-            <span className="absolute bottom-[15%] text-[10px] tracking-[0.18em] text-mist">
-              Inspected before dispatch
+            <span className="absolute bottom-[15%] font-mono text-[10px] tracking-[0.18em] text-emerald-300 uppercase">
+              Calibre Verified
             </span>
           </div>
         </div>
       </div>
 
-      <p ref={hint} className="mt-5 text-xs text-mist/70 transition-opacity duration-700">
-        Drag to turn it over
+      <p ref={hint} className="mt-5 font-mono text-[11px] tracking-[0.2em] text-mist/70 uppercase transition-opacity duration-700">
+        Drag watch to inspect caseback
       </p>
     </div>
   );
 };
 
-// One orchestrated entrance for the hero; nothing else on the page animates on load.
-const heroParent = { hidden: {}, show: { transition: { staggerChildren: 0.11 } } };
+const CALIBRE_CHAPTERS = [
+  {
+    code: "01",
+    title: "CALIBRE PRECISION",
+    desc: "Every automatic and quartz movement undergoes multi-position timing calibration before leaving our vault.",
+    metric: "99.8%",
+    metricLabel: "Accuracy Index",
+  },
+  {
+    code: "02",
+    title: "SAPPHIRE & CASE ARCHITECTURE",
+    desc: "Brushed 316L stainless steel cases paired with scratch-resistant crystals built for daily endurance.",
+    metric: "10 ATM",
+    metricLabel: "Seal Integrity",
+  },
+  {
+    code: "03",
+    title: "VERIFIED DISPATCH ACROSS PAKISTAN",
+    desc: "Pay cash on delivery or via bank transfer. Live tracking numbers and 7-day inspection returns included.",
+    metric: "100%",
+    metricLabel: "Pre-Ship Check",
+  },
+];
+
+/**
+ * Sticky scroll-choreographed telemetry & companion dashboard section (Avera homage).
+ */
+const TelemetryShowcaseSection = () => {
+  const containerRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const [activeStage, setActiveStage] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
+
+  const wavePathLength = useTransform(scrollYProgress, [0.05, 0.85], [0.18, 1]);
+  const cardTiltY = useTransform(scrollYProgress, [0, 0.5, 1], [4, 0, -4]);
+  const barProgress = useTransform(scrollYProgress, [0, 1], ["15%", "100%"]);
+
+  useEffect(() => {
+    return scrollYProgress.on("change", (v) => {
+      if (v < 0.34) setActiveStage(0);
+      else if (v < 0.68) setActiveStage(1);
+      else setActiveStage(2);
+    });
+  }, [scrollYProgress]);
+
+  return (
+    <section
+      ref={containerRef}
+      className="arch-grid relative border-b border-white/10 bg-[#070707] lg:min-h-[165vh]"
+    >
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:sticky lg:top-20 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          {/* Left column: scroll-linked chapters */}
+          <div className="lg:col-span-6">
+            <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">
+              02 / Seamless Calibration
+            </p>
+            <h2 className="mt-3 font-display text-5xl leading-[0.94] font-semibold tracking-tight text-white uppercase sm:text-6xl">
+              The Evolution of Horology
+            </h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-mist sm:text-base">
+              Real-time inspection telemetry, regulated mechanical calibres, and protected delivery
+              from our studio straight to your wrist.
+            </p>
+
+            {/* Scroll progress track */}
+            <div className="mt-8 space-y-4">
+              {CALIBRE_CHAPTERS.map((chap, idx) => {
+                const isActive = activeStage === idx;
+                return (
+                  <div
+                    key={chap.code}
+                    className={`rounded-2xl border p-4 transition-all duration-300 ${
+                      isActive
+                        ? "border-emerald-400/40 bg-white/[0.04] shadow-[0_0_30px_rgba(52,211,153,0.08)]"
+                        : "border-white/8 bg-transparent opacity-60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-xs font-semibold tracking-[0.2em] text-white">
+                        {chap.code} — {chap.title}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-emerald-300">
+                        {chap.metric}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-mist">{chap.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right column: Avera-inspired dark companion telemetry frame */}
+          <div className="lg:col-span-6">
+            <motion.div
+              style={reduceMotion ? undefined : { rotateY: cardTiltY }}
+              className="relative mx-auto max-w-md rounded-[2rem] border border-white/15 bg-gradient-to-b from-[#141414] to-[#080808] p-6 shadow-[0_32px_80px_rgba(0,0,0,0.85)]"
+            >
+              {/* Top bezel bar */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase">
+                    Calibre Telemetry
+                  </p>
+                  <p className="font-mono text-sm font-semibold text-white">
+                    Stage {CALIBRE_CHAPTERS[activeStage].code} • Active
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-300 uppercase">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  Live Check
+                </span>
+              </div>
+
+              {/* Semi-circular gauge (Avera Stress Monitor homage) */}
+              <div className="mt-6 flex flex-col items-center">
+                <svg viewBox="0 0 200 112" className="w-56">
+                  <path
+                    d="M 20 100 A 80 80 0 0 1 180 100"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.1)"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 20 100 A 80 80 0 0 1 155 41"
+                    fill="none"
+                    stroke="#34d399"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                  />
+                  <text
+                    x="100"
+                    y="78"
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    className="font-mono text-3xl font-bold"
+                  >
+                    {CALIBRE_CHAPTERS[activeStage].metric}
+                  </text>
+                  <text
+                    x="100"
+                    y="98"
+                    textAnchor="middle"
+                    fill="#34d399"
+                    className="font-mono text-[10px] tracking-widest uppercase"
+                  >
+                    {CALIBRE_CHAPTERS[activeStage].metricLabel}
+                  </text>
+                </svg>
+              </div>
+
+              {/* Dual-line scroll-animated waveform chart */}
+              <div className="mt-2 rounded-2xl border border-white/10 bg-black/55 p-4">
+                <div className="flex items-center justify-between font-mono text-[10px] text-mist uppercase">
+                  <span>Beat Amplitude Curve</span>
+                  <span className="text-emerald-300">28,800 vph</span>
+                </div>
+                <svg viewBox="0 0 320 90" className="mt-2 h-20 w-full">
+                  <line x1="0" y1="45" x2="320" y2="45" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+                  <motion.path
+                    d="M 0 65 C 35 60, 50 26, 85 32 C 118 38, 132 72, 168 54 C 202 36, 224 18, 258 28 C 284 36, 300 24, 320 20"
+                    fill="none"
+                    stroke="#34d399"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    style={reduceMotion ? undefined : { pathLength: wavePathLength }}
+                  />
+                  <motion.path
+                    d="M 0 74 C 40 70, 62 48, 96 52 C 128 56, 150 78, 184 64 C 218 50, 245 40, 278 46 C 296 50, 308 42, 320 38"
+                    fill="none"
+                    stroke="#f97316"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeOpacity="0.85"
+                    style={reduceMotion ? undefined : { pathLength: wavePathLength }}
+                  />
+                </svg>
+
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    style={reduceMotion ? { width: "100%" } : { width: barProgress }}
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-blue-400"
+                  />
+                </div>
+              </div>
+
+              {/* Three colored telemetry badges */}
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
+                  <p className="font-mono text-[10px] text-emerald-300 uppercase">Timing</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-white">91%</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
+                  <p className="font-mono text-[10px] text-orange-400 uppercase">Reserve</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-white">72h</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
+                  <p className="font-mono text-[10px] text-blue-400 uppercase">Seal</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-white">10 ATM</p>
+                </div>
+              </div>
+
+              <Link
+                to="/shop"
+                className="mt-5 flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase transition hover:border-emerald-400/50 hover:bg-emerald-500/10"
+              >
+                <span>Explore Inspected Catalog</span>
+                <ArrowRight className="h-4 w-4 text-emerald-300" />
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const heroParent = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
 const heroChild = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.72, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export const HomePage = () => {
@@ -364,6 +598,14 @@ export const HomePage = () => {
   const [bestSellers, setBestSellers] = useState([]);
   const [loading, setLoading] = useState(true);
   const spotlight = useRef(null);
+  const heroRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const watchParallaxY = useTransform(heroScroll, [0, 1], [0, 72]);
 
   // Cursor spotlight, updated through CSS variables (no re-renders).
   useEffect(() => {
@@ -389,7 +631,6 @@ export const HomePage = () => {
   useEffect(() => {
     let active = true;
     (async () => {
-      // allSettled: one failing request no longer blanks the other sections.
       const [feat, fresh, best] = await Promise.allSettled([
         api.getPublicProducts({ featured: "true", limit: 4 }),
         api.getPublicProducts({ sort: "newest", limit: 4 }),
@@ -407,12 +648,6 @@ export const HomePage = () => {
     };
   }, []);
 
-  const facts = [
-    { title: "Cash on delivery", text: settings.shippingPolicySummary },
-    { title: "Movement warranty", text: settings.warrantySummary },
-    { title: "7-day returns", text: settings.returnPolicySummary },
-  ].filter((f) => f.text);
-
   return (
     <div className="relative overflow-x-clip">
       <div
@@ -421,86 +656,264 @@ export const HomePage = () => {
         className="pointer-events-none fixed inset-0 z-0 opacity-0 transition-opacity duration-300 motion-reduce:hidden"
         style={{
           background:
-            "radial-gradient(520px circle at var(--sx, -999px) var(--sy, -999px), rgba(255,255,255,0.05), rgba(255,255,255,0.015) 38%, transparent 70%)",
+            "radial-gradient(520px circle at var(--sx, -999px) var(--sy, -999px), rgba(52,211,153,0.06), rgba(255,255,255,0.02) 38%, transparent 70%)",
         }}
       />
 
       <PageTransition className="relative z-10">
-        {/* Hero: text first on phones, side by side on desktop */}
-        <section className="relative isolate overflow-hidden border-b border-white/10">
-          <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 pt-12 pb-14 sm:px-6 sm:pt-20 lg:min-h-[calc(100svh-6.5rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:py-12">
+        {/* 01 HERO: Architectural grid + 3D watch + floating parallax telemetry widgets */}
+        <section
+          ref={heroRef}
+          className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]"
+        >
+          {/* Left vertical index rail (Avera signature) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col gap-10 font-mono text-[10px] tracking-[0.24em] text-mist/60 uppercase 2xl:flex"
+          >
+            <span className="text-emerald-300">+ 01 PRECISION</span>
+            <span>+ 02 CALIBRE</span>
+            <span>+ 03 HERITAGE</span>
+          </div>
+
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-14">
             <motion.div variants={heroParent} initial="hidden" animate="show">
               <motion.h1
                 variants={heroChild}
-                className="max-w-[12ch] font-serif text-5xl leading-[1.02] font-medium tracking-tight text-ivory sm:text-7xl lg:text-8xl"
+                className="max-w-[11ch] font-display text-6xl leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-[5.5rem]"
               >
-                Watches worth wearing every day.
+                Time That Powers Human Precision.
               </motion.h1>
 
-              <motion.p variants={heroChild} className="mt-6 max-w-md text-base leading-relaxed text-mist sm:text-lg">
-                Dress watches, chronographs and automatics from {settings.storeName || "Anmol Watches"}. Every
-                piece is inspected before dispatch, delivered across Pakistan, and paid for when it arrives.
+              <motion.p
+                variants={heroChild}
+                className="mt-6 max-w-md text-base leading-relaxed text-mist sm:text-lg"
+              >
+                Dress watches, chronographs, and regulated automatics. Every piece is inspected
+                before dispatch, delivered across Pakistan, and backed by Cash on Delivery.
               </motion.p>
 
-              <motion.div variants={heroChild} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <motion.div
+                variants={heroChild}
+                className="mt-8 flex flex-wrap items-center gap-4"
+              >
                 <Link
                   to="/shop"
-                  className={`rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-obsidian transition hover:bg-gold-light ${focusRing}`}
+                  className={`inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-950 uppercase transition hover:bg-neutral-200 ${focusRing}`}
                 >
-                  Shop all watches
+                  Go To Shop <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/shop?featured=true"
-                  className={`text-sm font-medium text-ivory underline decoration-white/30 underline-offset-[6px] transition hover:decoration-white ${focusRing}`}
+                  className={`inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition hover:border-white/50 ${focusRing}`}
                 >
-                  See featured
+                  Featured Pieces
                 </Link>
+              </motion.div>
+
+              <motion.div
+                variants={heroChild}
+                className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5 font-mono"
+              >
+                <div>
+                  <p className="text-[10px] tracking-widest text-mist uppercase">Delivery</p>
+                  <p className="mt-1 text-xs font-semibold text-white">Pakistan COD</p>
+                </div>
+                <div>
+                  <p className="text-[10px] tracking-widest text-mist uppercase">Warranty</p>
+                  <p className="mt-1 text-xs font-semibold text-emerald-300">12 Months</p>
+                </div>
+                <div>
+                  <p className="text-[10px] tracking-widest text-mist uppercase">Inspection</p>
+                  <p className="mt-1 text-xs font-semibold text-white">Pre-Checked</p>
+                </div>
               </motion.div>
             </motion.div>
 
-            <Watch3D label={settings.storeName} />
+            {/* Right: 3D watch */}
+            <div className="relative flex items-center justify-center">
+              <motion.div style={reduceMotion ? undefined : { y: watchParallaxY }}>
+                <Watch3D label={settings.storeName} />
+              </motion.div>
+            </div>
+          </div>
+
+          <CrosshairDivider
+            leftLabel="01 PERFORMANCE"
+            rightLabel="02 CALIBRE TELEMETRY"
+            className="pb-6"
+          />
+        </section>
+
+        {/* 02 STICKY SCROLL-DRIVEN TELEMETRY SHOWCASE */}
+        <TelemetryShowcaseSection />
+
+        {/* 03 FULL-BLEED EDITORIAL GRID ("ELITE CRAFTSMANSHIP" - Avera ELITE OUTPUT homage) */}
+        <section className="arch-grid relative overflow-hidden border-b border-white/10 bg-[#050505] py-16 sm:py-24">
+          {/* Subtle atmospheric concentric dial background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              background:
+                "radial-gradient(circle at 75% 50%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 35%, transparent 65%)",
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Signature stark white sharp-cornered editorial card */}
+              <ScrollReveal variant="clipReveal" className="lg:col-span-5">
+                <div className="border border-white bg-white p-8 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.7)] sm:p-10">
+                  <p className="font-mono text-[10px] font-semibold tracking-[0.24em] text-neutral-500 uppercase">
+                    03 / Standards
+                  </p>
+                  <h2 className="mt-3 font-display text-5xl leading-[0.94] font-bold tracking-tight text-neutral-950 uppercase sm:text-6xl">
+                    Elite Craftsmanship
+                  </h2>
+                  <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                    Every watch is pressure-checked, photographed, and sealed by our horology team
+                    before dispatch across Pakistan.
+                  </p>
+                  <Link
+                    to="/about"
+                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-neutral-950 px-6 py-3 text-xs font-bold tracking-[0.16em] text-white uppercase transition hover:bg-neutral-800"
+                  >
+                    Our Heritage <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </ScrollReveal>
+
+              {/* Animated metric proof cells */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                <ScrollReveal
+                  variant="fadeUp"
+                  delay={0.05}
+                  className="flex flex-col justify-between border border-white/12 bg-white/[0.02] p-6 backdrop-blur-sm"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.22em] text-emerald-300 uppercase">
+                    + Inspection Protocol
+                  </span>
+                  <div className="mt-6">
+                    <p className="font-display text-5xl font-bold text-white">
+                      <CountUpMetric to={100} suffix="%" />
+                    </p>
+                    <p className="mt-1 text-sm text-mist">
+                      {settings.warrantySummary || "1-year movement warranty & quality check"}
+                    </p>
+                  </div>
+                </ScrollReveal>
+
+                <ScrollReveal
+                  variant="fadeUp"
+                  delay={0.12}
+                  className="flex flex-col justify-between border border-white/12 bg-white/[0.02] p-6 backdrop-blur-sm"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.22em] text-orange-400 uppercase">
+                    + Return Assurance
+                  </span>
+                  <div className="mt-6">
+                    <p className="font-display text-5xl font-bold text-white">
+                      <CountUpMetric to={7} suffix="-DAY" />
+                    </p>
+                    <p className="mt-1 text-sm text-mist">
+                      {settings.returnPolicySummary || "Hassle-free returns on unworn timepieces"}
+                    </p>
+                  </div>
+                </ScrollReveal>
+
+                <ScrollReveal
+                  variant="fadeUp"
+                  delay={0.18}
+                  className="flex flex-col justify-between border border-white/12 bg-white/[0.02] p-6 backdrop-blur-sm sm:col-span-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] tracking-[0.22em] text-blue-400 uppercase">
+                      + Nationwide Logistics
+                    </span>
+                    <ShieldCheck className="h-4 w-4 text-emerald-300" />
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4">
+                    <p className="font-display text-4xl font-bold text-white uppercase">
+                      Cash On Delivery Across Pakistan
+                    </p>
+                    <p className="text-sm text-mist">
+                      {settings.shippingPolicySummary || "Tracked courier dispatch nationwide"}
+                    </p>
+                  </div>
+                </ScrollReveal>
+              </div>
+            </div>
           </div>
         </section>
 
-        {facts.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <dl className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
-              {facts.map((f) => (
-                <div key={f.title} className="py-7 md:px-8 md:first:pl-0 md:last:pr-0">
-                  <dt className="font-serif text-xl text-ivory">{f.title}</dt>
-                  <dd className="mt-2 max-w-xs text-sm leading-relaxed text-mist">{f.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
+        {/* 04 LIGHT-SURFACE CONTRAST BAND (Avera light variant homage) */}
         {categories.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-            <SectionHead title="Browse by style" to="/shop" linkLabel="All watches" />
-            <ul>
-              {categories.map((cat) => (
-                <li key={cat._id} className="border-b border-white/10">
-                  <Link
-                    to={`/shop?category=${encodeURIComponent(cat.slug)}`}
-                    className={`group flex items-center justify-between gap-6 py-5 transition hover:bg-white/[0.03] sm:px-3 sm:py-6 ${focusRing}`}
-                  >
-                    <span className="font-serif text-2xl text-ivory transition duration-300 group-hover:translate-x-2 sm:text-3xl">
-                      {cat.name}
-                    </span>
-                    {cat.description && (
-                      <span className="hidden max-w-sm flex-1 text-sm text-mist md:line-clamp-1">{cat.description}</span>
-                    )}
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-mist transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <section className="arch-grid-light border-b border-neutral-900/10 bg-[#f4f4f4] py-16 text-neutral-950 sm:py-24">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <ScrollReveal variant="fadeUp" className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-900/15 pb-6">
+                <div>
+                  <p className="font-mono text-[11px] tracking-[0.24em] text-neutral-500 uppercase">
+                    04 / Categories
+                  </p>
+                  <h2 className="mt-2 font-display text-5xl font-bold tracking-tight text-neutral-950 uppercase sm:text-6xl">
+                    Browse By Style
+                  </h2>
+                </div>
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center gap-2 rounded-full bg-neutral-950 px-5 py-2.5 font-mono text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800"
+                >
+                  All Watches <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </ScrollReveal>
+
+              <ul className="divide-y divide-neutral-900/12">
+                {categories.map((cat, idx) => (
+                  <li key={cat._id}>
+                    <ScrollReveal variant="fadeUp" delay={Math.min(idx * 0.05, 0.25)}>
+                      <Link
+                        to={`/shop?category=${encodeURIComponent(cat.slug)}`}
+                        className="group flex items-center justify-between gap-6 px-2 py-6 transition hover:bg-neutral-950 hover:px-5 hover:text-white sm:py-7"
+                      >
+                        <div className="flex items-baseline gap-4 sm:gap-6">
+                          <span className="font-mono text-xs text-neutral-400 group-hover:text-emerald-300">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span className="font-display text-3xl font-semibold tracking-tight uppercase transition duration-300 group-hover:translate-x-2 sm:text-4xl">
+                            {cat.name}
+                          </span>
+                        </div>
+                        {cat.description && (
+                          <span className="hidden max-w-sm flex-1 text-sm text-neutral-600 group-hover:text-neutral-300 md:line-clamp-1">
+                            {cat.description}
+                          </span>
+                        )}
+                        <ArrowUpRight className="h-5 w-5 shrink-0 text-neutral-500 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-300" />
+                      </Link>
+                    </ScrollReveal>
+                  </li>
+                ))}
+              </ul>
+
+              <CrosshairDivider
+                leftLabel={`${String(categories.length).padStart(2, "0")} STYLES`}
+                rightLabel="CURATED COLLECTION"
+                light
+                className="mt-8 px-0!"
+              />
+            </div>
           </section>
         )}
 
-        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-          <SectionHead title="Featured" to="/shop?featured=true" linkLabel="See all featured" />
+        {/* 05 FEATURED */}
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+          <SectionHead
+            index="05 / Curated Selection"
+            title="Featured Timepieces"
+            to="/shop?featured=true"
+            linkLabel="See all featured"
+          />
           <div className="mt-8">
             {loading ? (
               <ProductGridSkeleton count={4} />
@@ -518,8 +931,14 @@ export const HomePage = () => {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-          <SectionHead title="New arrivals" to="/shop?sort=newest" linkLabel="See newest" />
+        {/* 06 NEW ARRIVALS */}
+        <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+          <SectionHead
+            index="06 / Latest Releases"
+            title="New Arrivals"
+            to="/shop?sort=newest"
+            linkLabel="See newest"
+          />
           <div className="mt-8">
             {loading ? (
               <ProductGridSkeleton count={4} />
@@ -531,30 +950,44 @@ export const HomePage = () => {
           </div>
         </section>
 
+        {/* BEST SELLERS */}
         {bestSellers.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-            <SectionHead title="Best sellers" to="/shop?sort=bestselling" linkLabel="See all" />
+          <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+            <SectionHead
+              index="07 / Collector Favorites"
+              title="Best Sellers"
+              to="/shop?sort=bestselling"
+              linkLabel="See all"
+            />
             <div className="mt-8">
               <Grid items={bestSellers} />
             </div>
           </section>
         )}
 
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <div className="grid items-end gap-8 border-t border-white/10 pt-12 lg:grid-cols-[1.4fr_1fr]">
+        {/* CONCIERGE CTA */}
+        <section className="mx-auto max-w-7xl px-4 pt-20 pb-8 sm:px-6 sm:pt-24 lg:px-8">
+          <ScrollReveal
+            variant="fadeUp"
+            className="grid items-end gap-8 border-t border-white/12 pt-12 lg:grid-cols-[1.4fr_1fr]"
+          >
             <div>
-              <h2 className="max-w-[18ch] font-serif text-4xl leading-tight font-medium text-ivory sm:text-5xl">
-                Unsure about the size or strap?
+              <p className="font-mono text-[11px] tracking-[0.22em] text-emerald-300 uppercase">
+                Horology Concierge
+              </p>
+              <h2 className="mt-2 max-w-[18ch] font-display text-4xl leading-[0.95] font-semibold text-white uppercase sm:text-5xl">
+                Unsure about the case size or strap?
               </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-mist">
-                Message us on WhatsApp with your wrist measurement and we will suggest a case size and strap. We
-                also confirm manual payments and send photos of the exact watch before it ships.
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-mist sm:text-base">
+                Message us on WhatsApp with your wrist measurement and we will suggest a case size
+                and strap. We also confirm manual payments and send live photos of the exact watch
+                before dispatch.
               </p>
             </div>
             <div className="lg:justify-self-end">
-              <WhatsAppButton label="Chat on WhatsApp" className="px-7 py-3.5" />
+              <WhatsAppButton label="Chat on WhatsApp" className="rounded-full px-7 py-3.5" />
             </div>
-          </div>
+          </ScrollReveal>
         </section>
       </PageTransition>
     </div>

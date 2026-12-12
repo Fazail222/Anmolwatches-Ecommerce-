@@ -20,6 +20,8 @@ import { CartPage } from "./pages/storefront/CartPage.jsx";
 import { CheckoutPage } from "./pages/storefront/CheckoutPage.jsx";
 import { ContactPage } from "./pages/storefront/ContactPage.jsx";
 import { ContentInfoPage } from "./pages/storefront/ContentInfoPage.jsx";
+import { FaqPage } from "./pages/storefront/FaqPage.jsx";
+import { HeritagePage } from "./pages/storefront/HeritagePage.jsx";
 import { HomePage } from "./pages/storefront/HomePage.jsx";
 import { OrderConfirmationPage } from "./pages/storefront/OrderConfirmationPage.jsx";
 import { ProductDetailPage } from "./pages/storefront/ProductDetailPage.jsx";
@@ -82,9 +84,9 @@ const AppRoutes = () => (
         <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
 
         {/* Info & Policies */}
-        <Route path="/about" element={<ContentInfoPage slug="about" />} />
+        <Route path="/about" element={<HeritagePage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/faq" element={<ContentInfoPage slug="faq" />} />
+        <Route path="/faq" element={<FaqPage />} />
         <Route path="/policies/returns" element={<ContentInfoPage slug="returns" />} />
         <Route path="/policies/shipping" element={<ContentInfoPage slug="shipping" />} />
         <Route path="/policies/privacy" element={<ContentInfoPage slug="privacy" />} />
