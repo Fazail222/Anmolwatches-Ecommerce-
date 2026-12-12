@@ -13,6 +13,7 @@ import { AccountOrderDetailPage } from "./pages/account/AccountOrderDetailPage.j
 import { AccountOrdersPage } from "./pages/account/AccountOrdersPage.jsx";
 import { AccountOverviewPage } from "./pages/account/AccountOverviewPage.jsx";
 import { AccountProfilePage } from "./pages/account/AccountProfilePage.jsx";
+import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage.jsx";
 import { LoginPage } from "./pages/auth/LoginPage.jsx";
 import { RegisterPage } from "./pages/auth/RegisterPage.jsx";
 import { NotFoundPage } from "./pages/NotFoundPage.jsx";
@@ -81,6 +82,7 @@ const AppRoutes = () => (
         <Route path="/cart" element={<CartPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
 
         {/* Info & Policies */}

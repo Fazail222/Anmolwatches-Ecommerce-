@@ -363,230 +363,6 @@ const Watch3D = ({ label }) => {
   );
 };
 
-const CALIBRE_CHAPTERS = [
-  {
-    code: "01",
-    title: "CALIBRE PRECISION",
-    desc: "Every automatic and quartz movement undergoes multi-position timing calibration before leaving our vault.",
-    metric: "99.8%",
-    metricLabel: "Accuracy Index",
-  },
-  {
-    code: "02",
-    title: "SAPPHIRE & CASE ARCHITECTURE",
-    desc: "Brushed 316L stainless steel cases paired with scratch-resistant crystals built for daily endurance.",
-    metric: "10 ATM",
-    metricLabel: "Seal Integrity",
-  },
-  {
-    code: "03",
-    title: "VERIFIED DISPATCH ACROSS PAKISTAN",
-    desc: "Pay cash on delivery or via bank transfer. Live tracking numbers and 7-day inspection returns included.",
-    metric: "100%",
-    metricLabel: "Pre-Ship Check",
-  },
-];
-
-/**
- * Sticky scroll-choreographed telemetry & companion dashboard section (Avera homage).
- */
-// eslint-disable-next-line no-unused-vars
-const TelemetryShowcaseSection = () => {
-  const containerRef = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const [activeStage, setActiveStage] = useState(0);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const wavePathLength = useTransform(scrollYProgress, [0.05, 0.85], [0.18, 1]);
-  const cardTiltY = useTransform(scrollYProgress, [0, 0.5, 1], [4, 0, -4]);
-  const barProgress = useTransform(scrollYProgress, [0, 1], ["15%", "100%"]);
-
-  useEffect(() => {
-    return scrollYProgress.on("change", (v) => {
-      if (v < 0.34) setActiveStage(0);
-      else if (v < 0.68) setActiveStage(1);
-      else setActiveStage(2);
-    });
-  }, [scrollYProgress]);
-
-  return (
-    <section
-      ref={containerRef}
-      className="arch-grid relative border-b border-white/10 bg-[#070707] lg:min-h-[165vh]"
-    >
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:sticky lg:top-20 lg:px-8 lg:py-20">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left column: scroll-linked chapters */}
-          <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] tracking-[0.24em] text-emerald-300 uppercase">
-              02 / Seamless Calibration
-            </p>
-            <h2 className="mt-3 font-display text-4xl leading-[0.94] font-semibold tracking-tight text-white uppercase sm:text-5xl lg:text-6xl">
-              The Evolution of Horology
-            </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-mist sm:text-base">
-              Real-time inspection telemetry, regulated mechanical calibres, and protected delivery
-              from our studio straight to your wrist.
-            </p>
-
-            {/* Scroll progress track */}
-            <div className="mt-8 space-y-4">
-              {CALIBRE_CHAPTERS.map((chap, idx) => {
-                const isActive = activeStage === idx;
-                return (
-                  <div
-                    key={chap.code}
-                    className={`rounded-2xl border p-4 transition-all duration-300 ${
-                      isActive
-                        ? "border-emerald-400/40 bg-white/[0.04] shadow-[0_0_30px_rgba(52,211,153,0.08)]"
-                        : "border-white/8 bg-transparent opacity-60"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs font-semibold tracking-[0.2em] text-white">
-                        {chap.code} — {chap.title}
-                      </span>
-                      <span className="font-mono text-xs font-bold text-emerald-300">
-                        {chap.metric}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-mist">{chap.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right column: Avera-inspired dark companion telemetry frame */}
-          <div className="lg:col-span-6">
-            <motion.div
-              style={reduceMotion ? undefined : { rotateY: cardTiltY }}
-              className="relative mx-auto max-w-md rounded-[2rem] border border-white/15 bg-gradient-to-b from-[#141414] to-[#080808] p-6 shadow-[0_32px_80px_rgba(0,0,0,0.85)]"
-            >
-              {/* Top bezel bar */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase">
-                    Calibre Telemetry
-                  </p>
-                  <p className="font-mono text-sm font-semibold text-white">
-                    Stage {CALIBRE_CHAPTERS[activeStage].code} • Active
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-300 uppercase">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                  Live Check
-                </span>
-              </div>
-
-              {/* Semi-circular gauge (Avera Stress Monitor homage) */}
-              <div className="mt-6 flex flex-col items-center">
-                <svg viewBox="0 0 200 112" className="w-56">
-                  <path
-                    d="M 20 100 A 80 80 0 0 1 180 100"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.1)"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 20 100 A 80 80 0 0 1 155 41"
-                    fill="none"
-                    stroke="#34d399"
-                    strokeWidth="12"
-                    strokeLinecap="round"
-                  />
-                  <text
-                    x="100"
-                    y="78"
-                    textAnchor="middle"
-                    fill="#ffffff"
-                    className="font-mono text-3xl font-bold"
-                  >
-                    {CALIBRE_CHAPTERS[activeStage].metric}
-                  </text>
-                  <text
-                    x="100"
-                    y="98"
-                    textAnchor="middle"
-                    fill="#34d399"
-                    className="font-mono text-[10px] tracking-widest uppercase"
-                  >
-                    {CALIBRE_CHAPTERS[activeStage].metricLabel}
-                  </text>
-                </svg>
-              </div>
-
-              {/* Dual-line scroll-animated waveform chart */}
-              <div className="mt-2 rounded-2xl border border-white/10 bg-black/55 p-4">
-                <div className="flex items-center justify-between font-mono text-[10px] text-mist uppercase">
-                  <span>Beat Amplitude Curve</span>
-                  <span className="text-emerald-300">28,800 vph</span>
-                </div>
-                <svg viewBox="0 0 320 90" className="mt-2 h-20 w-full">
-                  <line x1="0" y1="45" x2="320" y2="45" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
-                  <motion.path
-                    d="M 0 65 C 35 60, 50 26, 85 32 C 118 38, 132 72, 168 54 C 202 36, 224 18, 258 28 C 284 36, 300 24, 320 20"
-                    fill="none"
-                    stroke="#34d399"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    style={reduceMotion ? undefined : { pathLength: wavePathLength }}
-                  />
-                  <motion.path
-                    d="M 0 74 C 40 70, 62 48, 96 52 C 128 56, 150 78, 184 64 C 218 50, 245 40, 278 46 C 296 50, 308 42, 320 38"
-                    fill="none"
-                    stroke="#f97316"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeOpacity="0.85"
-                    style={reduceMotion ? undefined : { pathLength: wavePathLength }}
-                  />
-                </svg>
-
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <motion.div
-                    style={reduceMotion ? { width: "100%" } : { width: barProgress }}
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-blue-400"
-                  />
-                </div>
-              </div>
-
-              {/* Three colored telemetry badges */}
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="font-mono text-[10px] text-emerald-300 uppercase">Timing</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-white">91%</p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="font-mono text-[10px] text-orange-400 uppercase">Reserve</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-white">72h</p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                  <p className="font-mono text-[10px] text-blue-400 uppercase">Seal</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-white">10 ATM</p>
-                </div>
-              </div>
-
-              <Link
-                to="/shop"
-                className="mt-5 flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase transition hover:border-emerald-400/50 hover:bg-emerald-500/10"
-              >
-                <span>Explore Inspected Catalog</span>
-                <ArrowRight className="h-4 w-4 text-emerald-300" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const heroParent = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
 const heroChild = {
   hidden: { opacity: 0, y: 22 },
@@ -664,12 +440,11 @@ export const HomePage = () => {
       />
 
       <PageTransition className="relative z-10">
-        {/* 01 HERO: Architectural grid + 3D watch + floating parallax telemetry widgets */}
+        {/* 01 HERO: Architectural grid + 3D watch */}
         <section
           ref={heroRef}
           className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]"
         >
-         
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-14">
             <motion.div variants={heroParent} initial="hidden" animate="show">
               <motion.h1
@@ -734,15 +509,12 @@ export const HomePage = () => {
 
           <CrosshairDivider
             leftLabel="01 PERFORMANCE"
-            rightLabel="02 CALIBRE TELEMETRY"
+            rightLabel="02 STANDARDS"
             className="pb-6"
           />
         </section>
 
-        {/* 02 STICKY SCROLL-DRIVEN TELEMETRY SHOWCASE
-        <TelemetryShowcaseSection /> */}
-
-        {/* 03 FULL-BLEED EDITORIAL GRID ("ELITE CRAFTSMANSHIP" - Avera ELITE OUTPUT homage) */}
+        {/* 02 FULL-BLEED EDITORIAL GRID ("ELITE CRAFTSMANSHIP") */}
         <section className="arch-grid relative overflow-hidden border-b border-white/10 bg-[#050505] py-16 sm:py-24">
           {/* Subtle atmospheric concentric dial background */}
           <div
@@ -760,7 +532,7 @@ export const HomePage = () => {
               <ScrollReveal variant="clipReveal" className="lg:col-span-5">
                 <div className="border border-white bg-white p-8 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.7)] sm:p-10">
                   <p className="font-mono text-[10px] font-semibold tracking-[0.24em] text-neutral-500 uppercase">
-                    03 / Standards
+                    02 / Standards
                   </p>
                   <h2 className="mt-3 font-display text-4xl leading-[0.94] font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
                     Elite Craftsmanship
@@ -841,14 +613,14 @@ export const HomePage = () => {
           </div>
         </section>
 
-        {/* 04 LIGHT-SURFACE CONTRAST BAND (Avera light variant homage) */}
+        {/* 03 LIGHT-SURFACE CONTRAST BAND */}
         {categories.length > 0 && (
           <section className="arch-grid-light border-b border-neutral-900/10 bg-[#f4f4f4] py-16 text-neutral-950 sm:py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <ScrollReveal variant="fadeUp" className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-900/15 pb-6">
                 <div>
                   <p className="font-mono text-[11px] tracking-[0.24em] text-neutral-500 uppercase">
-                    04 / Categories
+                    03 / Categories
                   </p>
                   <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
                     Browse By Style
@@ -900,10 +672,10 @@ export const HomePage = () => {
           </section>
         )}
 
-        {/* 05 FEATURED */}
+        {/* 04 FEATURED */}
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
           <SectionHead
-            index="05 / Curated Selection"
+            index="04 / Curated Selection"
             title="Featured Timepieces"
             to="/shop?featured=true"
             linkLabel="See all featured"
@@ -925,10 +697,10 @@ export const HomePage = () => {
           </div>
         </section>
 
-        {/* 06 NEW ARRIVALS */}
+        {/* 05 NEW ARRIVALS */}
         <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
           <SectionHead
-            index="06 / Latest Releases"
+            index="05 / Latest Releases"
             title="New Arrivals"
             to="/shop?sort=newest"
             linkLabel="See newest"
@@ -944,11 +716,11 @@ export const HomePage = () => {
           </div>
         </section>
 
-        {/* BEST SELLERS */}
+        {/* 06 BEST SELLERS */}
         {bestSellers.length > 0 && (
           <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
             <SectionHead
-              index="07 / Collector Favorites"
+              index="06 / Collector Favorites"
               title="Best Sellers"
               to="/shop?sort=bestselling"
               linkLabel="See all"

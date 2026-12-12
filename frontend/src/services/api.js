@@ -61,7 +61,11 @@ export const api = {
 
   // Customer Auth
   registerCustomer: (data) => http.post("/auth/register", data),
+  verifyRegistrationOtp: (email, otp) => http.post("/auth/register/verify", { email, otp }),
   loginCustomer: (data) => http.post("/auth/login", data),
+  requestPasswordReset: (email) => http.post("/auth/forgot-password", { email }),
+  verifyPasswordResetOtp: (email, otp) => http.post("/auth/forgot-password/verify", { email, otp }),
+  resetPassword: (data) => http.post("/auth/reset-password", data),
   getGoogleAuthConfig: () => http.get("/auth/google/config"),
   loginWithGoogle: (credential) => http.post("/auth/google", { credential }),
   logoutCustomer: () => http.post("/auth/logout"),

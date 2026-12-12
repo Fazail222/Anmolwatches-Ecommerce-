@@ -19,8 +19,9 @@ export const LoginPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const redirectTo = searchParams.get("redirect") || "/account";
+  const initialEmail = searchParams.get("email") || "";
 
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ email: initialEmail, password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -101,12 +102,24 @@ export const LoginPage = () => {
         </div>
 
         <div>
-          <label
-            htmlFor="login-password"
-            className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
-          >
-            Password
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase"
+            >
+              Password
+            </label>
+            <Link
+              to={`/forgot-password${
+                redirectTo && redirectTo !== "/account"
+                  ? `?redirect=${encodeURIComponent(redirectTo)}`
+                  : ""
+              }`}
+              className={`font-mono text-[10px] tracking-wider text-emerald-300 uppercase underline-offset-4 hover:underline ${focusRing}`}
+            >
+              Forgot password?
+            </Link>
+          </div>
           <div className={inputWrap}>
             <Lock className="h-4 w-4 shrink-0 text-mist" aria-hidden />
             <input

@@ -15,9 +15,11 @@ const { ContentPage } = await import("../../src/models/ContentPage.js");
 const { Customer } = await import("../../src/models/Customer.js");
 const { InventoryLog } = await import("../../src/models/InventoryLog.js");
 const { Order } = await import("../../src/models/Order.js");
+const { PendingRegistration } = await import("../../src/models/PendingRegistration.js");
 const { Product } = await import("../../src/models/Product.js");
 const { StoreSettings } = await import("../../src/models/StoreSettings.js");
 const { setGoogleTokenVerifierForTest } = await import("../../src/services/authService.js");
+const { setEmailSenderForTest } = await import("../../src/services/orderEmailService.js");
 
 const buildTestMongoUri = (rawUri) => {
   const match = rawUri.match(/^(mongodb(?:\+srv)?:\/\/[^/]+)(\/[^?]*)?(\?.*)?$/);
@@ -50,6 +52,7 @@ describe("Anmol Watches End-to-End API", () => {
       Customer.deleteMany({}),
       InventoryLog.deleteMany({}),
       Order.deleteMany({}),
+      PendingRegistration.deleteMany({}),
       Product.deleteMany({}),
       StoreSettings.deleteMany({}),
     ]);
@@ -86,6 +89,7 @@ describe("Anmol Watches End-to-End API", () => {
       Customer.deleteMany({}),
       InventoryLog.deleteMany({}),
       Order.deleteMany({}),
+      PendingRegistration.deleteMany({}),
       Product.deleteMany({}),
       StoreSettings.deleteMany({}),
     ]);
@@ -104,13 +108,33 @@ describe("Anmol Watches End-to-End API", () => {
     assert.equal(pubSettings.body.data.lowStockThreshold, undefined);
   });
 
+  const registerAndVerifyCustomer = async (agent, payload) => {
+    const sent = [];
+    setEmailSenderForTest(async (mail) => {
+      sent.push(mail);
+      return { statusCode: 202 };
+    });
+    try {
+      const reqRes = await agent.post("/api/v1/auth/register").send(payload);
+      assert.equal(reqRes.status, 200);
+      assert.equal(reqRes.body.data.otpRequired, true);
+      assert.equal(sent.length, 1);
+      const otp = sent[0].text.match(/\b(\d{6})\b/)[1];
+      return await agent
+        .post("/api/v1/auth/register/verify")
+        .send({ email: payload.email, otp });
+    } finally {
+      setEmailSenderForTest(null);
+    }
+  };
+
   it("blocks unauthenticated and customer-authenticated access to admin endpoints", async () => {
     const unauth = await request(app).get("/api/v1/admin/dashboard");
     assert.equal(unauth.status, 401);
     assert.equal(unauth.body.success, false);
     assert.equal(unauth.body.error.code, "ADMIN_UNAUTHORIZED");
 
-    const reg = await customerAAgent.post("/api/v1/auth/register").send({
+    const reg = await registerAndVerifyCustomer(customerAAgent, {
       name: "Ayesha Khan",
       email: "AYESHA@example.com",
       password: "Password123!",
@@ -413,11 +437,12 @@ describe("Anmol Watches End-to-End API", () => {
   });
 
   it("isolates customer orders from other customers", async () => {
-    await customerBAgent.post("/api/v1/auth/register").send({
+    const regB = await registerAndVerifyCustomer(customerBAgent, {
       name: "Bilal Ahmed",
       email: "bilal@example.com",
       password: "Password123!",
     });
+    assert.equal(regB.status, 201);
 
     const otherOrder = await customerBAgent.get(`/api/v1/account/orders/${orderId}`);
     assert.equal(otherOrder.status, 404);
@@ -696,6 +721,166 @@ describe("Anmol Watches End-to-End API", () => {
       assert.equal(linkRes.body.data.customer.avatar, "https://lh3.googleusercontent.com/a/ayesha-photo");
     } finally {
       setGoogleTokenVerifierForTest(null);
+    }
+  });
+
+  it("supports forgot password email OTP, OTP brute-force protection, verification, and password update", async () => {
+    const sentEmails = [];
+    setEmailSenderForTest(async (payload) => {
+      sentEmails.push(payload);
+      return { statusCode: 202 };
+    });
+
+    try {
+      // Unknown email returns 200 without leaking existence or sending mail
+      const unknownReq = await request(app)
+        .post("/api/v1/auth/forgot-password")
+        .send({ email: "nobody@example.com" });
+      assert.equal(unknownReq.status, 200);
+      assert.equal(sentEmails.length, 0);
+
+      // Known customer requests OTP
+      const req1 = await request(app)
+        .post("/api/v1/auth/forgot-password")
+        .send({ email: "ayesha@example.com" });
+      assert.equal(req1.status, 200);
+      assert.equal(sentEmails.length, 1);
+      assert.equal(sentEmails[0].to, "ayesha@example.com");
+
+      const otpMatch1 = sentEmails[0].text.match(/\b(\d{6})\b/);
+      assert.ok(otpMatch1);
+      const otp1 = otpMatch1[1];
+      const wrongOtp = otp1 === "000000" ? "111111" : "000000";
+
+      // Rejects wrong OTP and locks after 5 attempts
+      for (let i = 0; i < 5; i += 1) {
+        const badVerify = await request(app)
+          .post("/api/v1/auth/forgot-password/verify")
+          .send({ email: "ayesha@example.com", otp: wrongOtp });
+        assert.equal(badVerify.status, 400);
+      }
+      const lockedVerify = await request(app)
+        .post("/api/v1/auth/forgot-password/verify")
+        .send({ email: "ayesha@example.com", otp: otp1 });
+      assert.equal(lockedVerify.status, 400);
+
+      // Request fresh OTP and verify
+      const req2 = await request(app)
+        .post("/api/v1/auth/forgot-password")
+        .send({ email: "ayesha@example.com" });
+      assert.equal(req2.status, 200);
+      assert.equal(sentEmails.length, 2);
+      const otp2 = sentEmails[1].text.match(/\b(\d{6})\b/)[1];
+
+      const verifyOk = await request(app)
+        .post("/api/v1/auth/forgot-password/verify")
+        .send({ email: "ayesha@example.com", otp: otp2 });
+      assert.equal(verifyOk.status, 200);
+      assert.ok(verifyOk.body.data.resetToken);
+      const { resetToken } = verifyOk.body.data;
+
+      // Rejects bad reset token
+      const badReset = await request(app)
+        .post("/api/v1/auth/reset-password")
+        .send({
+          email: "ayesha@example.com",
+          resetToken: "0".repeat(64),
+          newPassword: "NewStrongPassword123!",
+        });
+      assert.equal(badReset.status, 400);
+
+      // Valid reset updates password
+      const resetOk = await request(app)
+        .post("/api/v1/auth/reset-password")
+        .send({
+          email: "ayesha@example.com",
+          resetToken,
+          newPassword: "NewStrongPassword123!",
+        });
+      assert.equal(resetOk.status, 200);
+
+      // Old password fails, new password succeeds
+      const oldLogin = await request(app).post("/api/v1/auth/login").send({
+        email: "ayesha@example.com",
+        password: "Password123!",
+      });
+      assert.equal(oldLogin.status, 401);
+
+      const newLogin = await request(app).post("/api/v1/auth/login").send({
+        email: "ayesha@example.com",
+        password: "NewStrongPassword123!",
+      });
+      assert.equal(newLogin.status, 200);
+      assert.equal(newLogin.body.data.customer.email, "ayesha@example.com");
+    } finally {
+      setEmailSenderForTest(null);
+    }
+  });
+
+  it("requires email OTP verification before creating a new customer account", async () => {
+    const sentEmails = [];
+    setEmailSenderForTest(async (payload) => {
+      sentEmails.push(payload);
+      return { statusCode: 202 };
+    });
+
+    try {
+      const otpAgent = request.agent(app);
+
+      // Step 1: Submit registration details -> sends OTP, does not authenticate or create Customer yet
+      const initRes = await otpAgent.post("/api/v1/auth/register").send({
+        name: "Hamza Tariq",
+        email: "Hamza.Otp@example.com",
+        password: "Password123!",
+        phone: "03019876543",
+      });
+      assert.equal(initRes.status, 200);
+      assert.equal(initRes.body.data.otpRequired, true);
+      assert.equal(sentEmails.length, 1);
+      assert.equal(sentEmails[0].to, "hamza.otp@example.com");
+
+      const unauthMe = await otpAgent.get("/api/v1/auth/me");
+      assert.equal(unauthMe.status, 401);
+
+      const otp1 = sentEmails[0].text.match(/\b(\d{6})\b/)[1];
+      const wrongOtp = otp1 === "000000" ? "111111" : "000000";
+
+      // Brute-force lockout after 5 wrong OTP attempts
+      for (let i = 0; i < 5; i += 1) {
+        const badVerify = await otpAgent
+          .post("/api/v1/auth/register/verify")
+          .send({ email: "hamza.otp@example.com", otp: wrongOtp });
+        assert.equal(badVerify.status, 400);
+      }
+      const lockedVerify = await otpAgent
+        .post("/api/v1/auth/register/verify")
+        .send({ email: "hamza.otp@example.com", otp: otp1 });
+      assert.equal(lockedVerify.status, 400);
+
+      // Resend fresh OTP
+      const resendRes = await otpAgent.post("/api/v1/auth/register").send({
+        name: "Hamza Tariq",
+        email: "hamza.otp@example.com",
+        password: "Password123!",
+        phone: "03019876543",
+      });
+      assert.equal(resendRes.status, 200);
+      assert.equal(sentEmails.length, 2);
+      const otp2 = sentEmails[1].text.match(/\b(\d{6})\b/)[1];
+
+      // Step 2: Verify OTP -> creates customer, sets auth cookie, allows /auth/me
+      const verifyOk = await otpAgent
+        .post("/api/v1/auth/register/verify")
+        .send({ email: "hamza.otp@example.com", otp: otp2 });
+      assert.equal(verifyOk.status, 201);
+      assert.equal(verifyOk.body.data.customer.email, "hamza.otp@example.com");
+      assert.equal(verifyOk.body.data.customer.phone, "+923019876543");
+
+      const authedMe = await otpAgent.get("/api/v1/auth/me");
+      assert.equal(authedMe.status, 200);
+      assert.equal(authedMe.body.data.customer.email, "hamza.otp@example.com");
+    } finally {
+      setEmailSenderForTest(null);
     }
   });
 });

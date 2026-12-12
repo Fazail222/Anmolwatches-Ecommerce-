@@ -69,6 +69,11 @@ export const AuthProvider = ({ children }) => {
 
   const registerCustomer = useCallback(async (payload) => {
     const res = await api.registerCustomer(payload);
+    return res.data;
+  }, []);
+
+  const verifyRegistrationOtp = useCallback(async ({ email, otp }) => {
+    const res = await api.verifyRegistrationOtp(email, otp);
     setCustomer(res.data.customer);
     return res.data.customer;
   }, []);
@@ -117,6 +122,7 @@ export const AuthProvider = ({ children }) => {
       refreshCustomer,
       refreshAdmin,
       registerCustomer,
+      verifyRegistrationOtp,
       loginCustomer,
       loginWithGoogle,
       logoutCustomer,
@@ -131,6 +137,7 @@ export const AuthProvider = ({ children }) => {
       refreshCustomer,
       refreshAdmin,
       registerCustomer,
+      verifyRegistrationOtp,
       loginCustomer,
       loginWithGoogle,
       logoutCustomer,

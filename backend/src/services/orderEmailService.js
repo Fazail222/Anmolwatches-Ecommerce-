@@ -477,3 +477,87 @@ export async function sendOrderStatusUpdateEmail(
 export async function sendOrderPaymentUpdateEmail(order, { note = "" } = {}) {
   return sendOrderStatusUpdateEmail(order, { note, updateType: "payment" });
 }
+
+/* ------------------------------------------------------------------ */
+/* 4. Customer OTP Emails (Password Reset & Account Verification)     */
+/* ------------------------------------------------------------------ */
+
+async function sendOtpEmail({
+  to,
+  name = "Customer",
+  otp,
+  badgeLabel,
+  heading,
+  introHtml,
+  introText,
+  disclaimerText,
+  subject,
+}) {
+  if (!to || !otp) return null;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #10b981;border-radius:12px;overflow:hidden;color:#111827;">
+      <div style="background:#0a0a0a;color:#ffffff;padding:20px 24px;border-bottom:2px solid #10b981;">
+        <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#34d399;font-weight:700;">${badgeLabel}</p>
+        <h2 style="margin:6px 0 0;font-size:21px;">${escapeHtml(heading)}</h2>
+      </div>
+      <div style="padding:24px;font-size:14px;line-height:1.7;">
+        <p style="margin-top:0;">Hi ${escapeHtml(name)},</p>
+        <p>${introHtml}</p>
+        <div style="margin:22px 0;padding:18px;text-align:center;background:#ecfdf5;border:1px solid #10b981;border-radius:10px;font-family:monospace;font-size:30px;font-weight:700;letter-spacing:8px;color:#065f46;">
+          ${escapeHtml(otp)}
+        </div>
+        <p style="margin-bottom:0;color:#6b7280;font-size:13px;">
+          ${escapeHtml(disclaimerText)}
+        </p>
+      </div>
+    </div>
+  `;
+
+  const text = [
+    `Hi ${name},`,
+    "",
+    introText,
+    "This code expires in 10 minutes.",
+    "",
+    disclaimerText,
+  ].join("\n");
+
+  return sendWithSendGrid({
+    to,
+    replyTo: process.env.STORE_OWNER_EMAIL || undefined,
+    subject,
+    html,
+    text,
+  });
+}
+
+export async function sendPasswordResetOtpEmail({ to, name = "Customer", otp }) {
+  return sendOtpEmail({
+    to,
+    name,
+    otp,
+    badgeLabel: "Anmol Watches &bull; Security",
+    heading: "Password Reset Verification Code",
+    introHtml:
+      "Use the 6-digit verification code below to reset your Anmol Watches account password. This code expires in <strong>10 minutes</strong>.",
+    introText: `Your Anmol Watches password reset OTP is: ${otp}`,
+    disclaimerText: "If you did not request a password reset, you can safely ignore this email.",
+    subject: `${otp} is your Anmol Watches password reset code`,
+  });
+}
+
+export async function sendRegistrationOtpEmail({ to, name = "Customer", otp }) {
+  return sendOtpEmail({
+    to,
+    name,
+    otp,
+    badgeLabel: "Anmol Watches &bull; Account Verification",
+    heading: "Verify Your Email Address",
+    introHtml:
+      "Use the 6-digit verification code below to verify your email and complete your Anmol Watches account registration. This code expires in <strong>10 minutes</strong>.",
+    introText: `Your Anmol Watches account verification OTP is: ${otp}`,
+    disclaimerText: "If you did not try to create an account, you can safely ignore this email.",
+    subject: `${otp} is your Anmol Watches verification code`,
+  });
+}

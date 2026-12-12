@@ -53,6 +53,7 @@ const IntroWatchCanvas = ({ storeName }) => {
     scene.add(keyLight, emeraldRim);
 
     const { watch, hands } = buildLuxuryWatch3D(storeName || "Anmol Watches", {
+      dial: "ivory", // "ivory" | "emerald" | "black"
       secondHandColor: "#34d399",
     });
     scene.add(watch);

@@ -10,7 +10,12 @@ import {
 } from "../utils/jwt.js";
 
 export const register = asyncHandler(async (req, res) => {
-  const { customer, token } = await authService.registerCustomer(req.body);
+  const data = await authService.registerCustomer(req.body);
+  res.status(200).json({ success: true, data });
+});
+
+export const verifyRegistration = asyncHandler(async (req, res) => {
+  const { customer, token } = await authService.verifyCustomerRegistrationOtp(req.body);
   res.cookie(CUSTOMER_COOKIE_NAME, token, getCookieOptions(CUSTOMER_COOKIE_MAX_AGE_MS));
   res.status(201).json({ success: true, data: { customer } });
 });
@@ -36,6 +41,21 @@ export const googleLogin = asyncHandler(async (req, res) => {
   const { customer, token } = await authService.loginCustomerWithGoogle(req.body);
   res.cookie(CUSTOMER_COOKIE_NAME, token, getCookieOptions(CUSTOMER_COOKIE_MAX_AGE_MS));
   res.status(200).json({ success: true, data: { customer } });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const data = await authService.requestCustomerPasswordReset(req.body);
+  res.status(200).json({ success: true, data });
+});
+
+export const verifyResetOtp = asyncHandler(async (req, res) => {
+  const data = await authService.verifyCustomerPasswordResetOtp(req.body);
+  res.status(200).json({ success: true, data });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const data = await authService.resetCustomerPassword(req.body);
+  res.status(200).json({ success: true, data });
 });
 
 export const logout = asyncHandler(async (_req, res) => {

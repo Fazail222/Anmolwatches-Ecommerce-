@@ -68,12 +68,20 @@ const customerSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    passwordReset: {
+      otpHash: { type: String, default: null, select: false },
+      expiresAt: { type: Date, default: null, select: false },
+      attempts: { type: Number, default: 0, select: false },
+      verifiedTokenHash: { type: String, default: null, select: false },
+      verifiedExpiresAt: { type: Date, default: null, select: false },
+    },
   },
   {
     timestamps: true,
     toJSON: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.passwordReset;
         return ret;
       },
     },
