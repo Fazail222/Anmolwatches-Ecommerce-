@@ -79,6 +79,12 @@ export const AuthProvider = ({ children }) => {
     return res.data.customer;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const res = await api.loginWithGoogle(credential);
+    setCustomer(res.data.customer);
+    return res.data.customer;
+  }, []);
+
   const logoutCustomer = useCallback(async () => {
     try {
       await api.logoutCustomer();
@@ -112,6 +118,7 @@ export const AuthProvider = ({ children }) => {
       refreshAdmin,
       registerCustomer,
       loginCustomer,
+      loginWithGoogle,
       logoutCustomer,
       loginAdmin,
       logoutAdmin,
@@ -125,6 +132,7 @@ export const AuthProvider = ({ children }) => {
       refreshAdmin,
       registerCustomer,
       loginCustomer,
+      loginWithGoogle,
       logoutCustomer,
       loginAdmin,
       logoutAdmin,

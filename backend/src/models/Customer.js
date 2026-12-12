@@ -32,8 +32,23 @@ const customerSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: true,
+      default: null,
       select: false,
+    },
+    googleId: {
+      type: String,
+      default: undefined,
+    },
+    avatar: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 500,
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
     },
     phone: {
       type: String,
@@ -66,5 +81,12 @@ const customerSchema = new mongoose.Schema(
 );
 
 customerSchema.index({ phone: 1 });
+customerSchema.index(
+  { googleId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { googleId: { $type: "string" } },
+  }
+);
 
 export const Customer = mongoose.model("Customer", customerSchema);

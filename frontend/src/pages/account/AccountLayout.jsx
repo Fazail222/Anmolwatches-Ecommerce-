@@ -1,5 +1,6 @@
 import { LayoutDashboard, LogOut, Package, UserCog } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { CustomerAvatar } from "../../components/ui/CustomerAvatar.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 
@@ -25,12 +26,17 @@ export const AccountLayout = () => {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <aside className="lg:col-span-3">
           <div className="glass-panel rounded-2xl p-5">
-            <div className="border-b border-white/10 pb-4">
-              <p className="text-[11px] font-semibold tracking-widest text-gold uppercase">
-                Customer Account
-              </p>
-              <p className="mt-1 font-serif text-xl font-semibold text-ivory">{customer?.name}</p>
-              <p className="truncate text-xs text-mist">{customer?.email}</p>
+            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+              {customer?.avatar && <CustomerAvatar customer={customer} sizeClass="h-10 w-10" />}
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold tracking-widest text-gold uppercase">
+                  Customer Account
+                </p>
+                <p className="mt-1 truncate font-serif text-xl font-semibold text-ivory">
+                  {customer?.name}
+                </p>
+                <p className="truncate text-xs text-mist">{customer?.email}</p>
+              </div>
             </div>
 
             <nav className="mt-4 flex flex-col gap-1">

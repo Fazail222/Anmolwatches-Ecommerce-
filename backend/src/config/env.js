@@ -38,6 +38,7 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   adminJwtExpiresIn: process.env.ADMIN_JWT_EXPIRES_IN || "1d",
   cookieSameSite: process.env.COOKIE_SAME_SITE || (isProduction ? "none" : "lax"),
+  googleClientId: process.env.GOOGLE_CLIENT_ID || "",
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
     apiKey: process.env.CLOUDINARY_API_KEY || "",

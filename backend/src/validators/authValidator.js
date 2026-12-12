@@ -19,3 +19,13 @@ export const loginSchema = {
     password: z.string().min(1, "Password is required").max(128),
   }),
 };
+
+export const googleLoginSchema = {
+  body: z.object({
+    credential: z
+      .string()
+      .trim()
+      .min(20, "Google credential token is required")
+      .max(4096),
+  }),
+};

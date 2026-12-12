@@ -1,11 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useCart } from "../../hooks/useCart.js";
 import { useSettings } from "../../hooks/useSettings.js";
 import { BrandLogo } from "../ui/BrandLogo.jsx";
+import { CustomerAvatar } from "../ui/CustomerAvatar.jsx";
 
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
@@ -278,9 +279,11 @@ export const SiteHeader = () => {
             <Link
               to={customer ? "/account" : "/login"}
               aria-label={customer ? "My account" : "Sign in"}
-              className={`hidden h-10 items-center gap-2 rounded-full border border-white/12 bg-charcoal/80 px-3 text-xs font-medium text-mist transition hover:border-white/35 hover:text-ivory min-[400px]:inline-flex sm:px-3.5 ${focusRing}`}
+              className={`${
+                customer?.avatar ? "inline-flex pl-1.5 pr-1.5 md:pr-3.5" : "hidden min-[400px]:inline-flex px-3 sm:px-3.5"
+              } h-10 items-center gap-2 rounded-full border border-white/12 bg-charcoal/80 text-xs font-medium text-mist transition hover:border-white/35 hover:text-ivory ${focusRing}`}
             >
-              <User className="h-4 w-4 text-ivory" />
+              <CustomerAvatar customer={customer} sizeClass="h-7 w-7" />
               <span className="hidden max-w-[7rem] truncate md:inline">
                 {customer ? firstName : "Sign in"}
               </span>
@@ -443,7 +446,11 @@ export const SiteHeader = () => {
                   to={customer ? "/account" : "/login"}
                   className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00d492] px-4 text-sm font-semibold text-obsidian hover:bg-[#33e0ab] ${focusRing}`}
                 >
-                  <User className="h-4 w-4" />
+                  <CustomerAvatar
+                    customer={customer}
+                    sizeClass="h-6 w-6"
+                    iconClass="h-4 w-4 text-obsidian"
+                  />
                   {customer ? `My account (${firstName})` : "Sign in or register"}
                 </Link>
               </div>

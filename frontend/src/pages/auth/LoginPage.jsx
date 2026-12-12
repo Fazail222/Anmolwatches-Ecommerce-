@@ -2,6 +2,7 @@ import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthShell } from "../../components/ui/AuthShell.jsx";
+import { GoogleSignInButton } from "../../components/ui/GoogleSignInButton.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 
@@ -13,7 +14,7 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export const LoginPage = () => {
-  const { loginCustomer } = useAuth();
+  const { loginCustomer, loginWithGoogle } = useAuth();
   const { success } = useToast();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -34,6 +35,20 @@ export const LoginPage = () => {
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setErrorMsg(err.message || "Email or password is incorrect");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleCredential = async (credential) => {
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      await loginWithGoogle(credential);
+      success("Signed in with Google");
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setErrorMsg(err.message || "Google Sign-In failed");
     } finally {
       setSubmitting(false);
     }
@@ -124,6 +139,18 @@ export const LoginPage = () => {
           {!submitting && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
+
+      <div className="my-5 flex items-center gap-3 text-white/30">
+        <span className="h-px flex-1 bg-white/12" />
+        <span className="font-mono text-[10px] tracking-[0.2em] text-mist uppercase">Or</span>
+        <span className="h-px flex-1 bg-white/12" />
+      </div>
+
+      <GoogleSignInButton
+        disabled={submitting}
+        onCredential={handleGoogleCredential}
+        onError={(msg) => setErrorMsg(msg)}
+      />
 
       <p className="mt-7 border-t border-white/10 pt-5 text-center text-xs text-mist">
         New to Anmol Watches?{" "}

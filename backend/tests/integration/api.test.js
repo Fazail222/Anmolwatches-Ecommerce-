@@ -17,6 +17,7 @@ const { InventoryLog } = await import("../../src/models/InventoryLog.js");
 const { Order } = await import("../../src/models/Order.js");
 const { Product } = await import("../../src/models/Product.js");
 const { StoreSettings } = await import("../../src/models/StoreSettings.js");
+const { setGoogleTokenVerifierForTest } = await import("../../src/services/authService.js");
 
 const buildTestMongoUri = (rawUri) => {
   const match = rawUri.match(/^(mongodb(?:\+srv)?:\/\/[^/]+)(\/[^?]*)?(\?.*)?$/);
@@ -622,5 +623,79 @@ describe("Anmol Watches End-to-End API", () => {
     // Deleted order is gone
     const fetchDeleted = await adminAgent.get(`/api/v1/admin/orders/${createdOrderId}`);
     assert.equal(fetchDeleted.status, 404);
+  });
+
+  it("supports Google Sign-In, persists avatar photo, links existing accounts, and guards password login", async () => {
+    const cfg = await request(app).get("/api/v1/auth/google/config");
+    assert.equal(cfg.status, 200);
+    assert.equal(typeof cfg.body.data.enabled, "boolean");
+
+    setGoogleTokenVerifierForTest(async (token) => {
+      if (token === "unverified-google-token-value") {
+        return {
+          sub: "google-sub-unverified",
+          email: "unverified@example.com",
+          email_verified: false,
+          name: "Unverified User",
+        };
+      }
+      if (token === "existing-ayesha-google-token") {
+        return {
+          sub: "google-sub-ayesha",
+          email: "AYESHA@example.com",
+          email_verified: true,
+          name: "Ayesha Khan",
+          picture: "https://lh3.googleusercontent.com/a/ayesha-photo",
+        };
+      }
+      return {
+        sub: "google-sub-new-user-1",
+        email: "zainab.google@example.com",
+        email_verified: true,
+        name: "Zainab Ali",
+        picture: "https://lh3.googleusercontent.com/a/zainab-photo",
+      };
+    });
+
+    try {
+      // Reject unverified Google email
+      const unverified = await request(app)
+        .post("/api/v1/auth/google")
+        .send({ credential: "unverified-google-token-value" });
+      assert.equal(unverified.status, 401);
+
+      // New customer via Google Sign-In
+      const googleAgent = request.agent(app);
+      const gRes = await googleAgent
+        .post("/api/v1/auth/google")
+        .send({ credential: "valid-new-google-token-123456" });
+      assert.equal(gRes.status, 200);
+      assert.equal(gRes.body.data.customer.email, "zainab.google@example.com");
+      assert.equal(gRes.body.data.customer.avatar, "https://lh3.googleusercontent.com/a/zainab-photo");
+      assert.equal(gRes.body.data.customer.authProvider, "google");
+
+      // /auth/me returns the avatar URL for navbar display
+      const meRes = await googleAgent.get("/api/v1/auth/me");
+      assert.equal(meRes.status, 200);
+      assert.equal(meRes.body.data.customer.avatar, "https://lh3.googleusercontent.com/a/zainab-photo");
+
+      // Password login on Google-only account is rejected cleanly with 401 USE_GOOGLE_LOGIN
+      const pwAttempt = await request(app).post("/api/v1/auth/login").send({
+        email: "zainab.google@example.com",
+        password: "AnyPassword123!",
+      });
+      assert.equal(pwAttempt.status, 401);
+      assert.equal(pwAttempt.body.error.code, "USE_GOOGLE_LOGIN");
+
+      // Links Google photo & ID onto existing local customer
+      const linkRes = await request(app)
+        .post("/api/v1/auth/google")
+        .send({ credential: "existing-ayesha-google-token" });
+      assert.equal(linkRes.status, 200);
+      assert.equal(linkRes.body.data.customer.email, "ayesha@example.com");
+      assert.equal(linkRes.body.data.customer.avatar, "https://lh3.googleusercontent.com/a/ayesha-photo");
+    } finally {
+      setGoogleTokenVerifierForTest(null);
+    }
   });
 });

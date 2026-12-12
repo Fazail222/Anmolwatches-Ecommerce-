@@ -10,6 +10,7 @@ import {
   ScrollReveal,
 } from "../../components/ui/ScrollPrimitives.jsx";
 import { ProductGridSkeleton } from "../../components/ui/Skeletons.jsx";
+import { WatchIntroPreloader } from "../../components/ui/WatchIntroPreloader.jsx";
 import { WhatsAppButton } from "../../components/ui/WhatsAppButton.jsx";
 import { useSettings } from "../../hooks/useSettings.js";
 import { api } from "../../services/api.js";
@@ -389,6 +390,7 @@ const CALIBRE_CHAPTERS = [
 /**
  * Sticky scroll-choreographed telemetry & companion dashboard section (Avera homage).
  */
+// eslint-disable-next-line no-unused-vars
 const TelemetryShowcaseSection = () => {
   const containerRef = useRef(null);
   const reduceMotion = useReducedMotion();
@@ -650,6 +652,7 @@ export const HomePage = () => {
 
   return (
     <div className="relative overflow-x-clip">
+      <WatchIntroPreloader storeName={settings.storeName} />
       <div
         ref={spotlight}
         aria-hidden="true"
@@ -666,16 +669,7 @@ export const HomePage = () => {
           ref={heroRef}
           className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]"
         >
-          {/* Left vertical index rail (Avera signature) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col gap-10 font-mono text-[10px] tracking-[0.24em] text-mist/60 uppercase 2xl:flex"
-          >
-            <span className="text-emerald-300">+ 01 PRECISION</span>
-            <span>+ 02 CALIBRE</span>
-            <span>+ 03 HERITAGE</span>
-          </div>
-
+         
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-14">
             <motion.div variants={heroParent} initial="hidden" animate="show">
               <motion.h1
@@ -721,7 +715,7 @@ export const HomePage = () => {
                 </div>
                 <div>
                   <p className="text-[10px] tracking-widest text-mist uppercase">Warranty</p>
-                  <p className="mt-1 text-xs font-semibold text-emerald-300">12 Months</p>
+                  <p className="mt-1 text-xs font-semibold text-white">12 Months</p>
                 </div>
                 <div>
                   <p className="text-[10px] tracking-widest text-mist uppercase">Inspection</p>
@@ -745,8 +739,8 @@ export const HomePage = () => {
           />
         </section>
 
-        {/* 02 STICKY SCROLL-DRIVEN TELEMETRY SHOWCASE */}
-        <TelemetryShowcaseSection />
+        {/* 02 STICKY SCROLL-DRIVEN TELEMETRY SHOWCASE
+        <TelemetryShowcaseSection /> */}
 
         {/* 03 FULL-BLEED EDITORIAL GRID ("ELITE CRAFTSMANSHIP" - Avera ELITE OUTPUT homage) */}
         <section className="arch-grid relative overflow-hidden border-b border-white/10 bg-[#050505] py-16 sm:py-24">

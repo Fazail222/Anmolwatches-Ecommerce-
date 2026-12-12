@@ -1,3 +1,4 @@
+import { env } from "../config/env.js";
 import * as authService from "../services/authService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
@@ -16,6 +17,23 @@ export const register = asyncHandler(async (req, res) => {
 
 export const login = asyncHandler(async (req, res) => {
   const { customer, token } = await authService.loginCustomer(req.body);
+  res.cookie(CUSTOMER_COOKIE_NAME, token, getCookieOptions(CUSTOMER_COOKIE_MAX_AGE_MS));
+  res.status(200).json({ success: true, data: { customer } });
+});
+
+export const googleConfig = asyncHandler(async (_req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID || env.googleClientId || "";
+  res.status(200).json({
+    success: true,
+    data: {
+      enabled: Boolean(clientId),
+      clientId,
+    },
+  });
+});
+
+export const googleLogin = asyncHandler(async (req, res) => {
+  const { customer, token } = await authService.loginCustomerWithGoogle(req.body);
   res.cookie(CUSTOMER_COOKIE_NAME, token, getCookieOptions(CUSTOMER_COOKIE_MAX_AGE_MS));
   res.status(200).json({ success: true, data: { customer } });
 });
