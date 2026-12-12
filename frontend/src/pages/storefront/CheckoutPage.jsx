@@ -124,6 +124,7 @@ export const CheckoutPage = () => {
       const res = await api.createOrder(payload);
       const created = res.data;
       clearCart();
+      window.dispatchEvent(new CustomEvent("anmol:notifications-refresh"));
       setIdempotencyKey(createIdempotencyKey());
       toastSuccess(`Order ${created.orderNumber} placed successfully!`);
       navigate(

@@ -16,6 +16,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useToast } from "../../hooks/useToast.js";
 import { BrandMark } from "../ui/BrandLogo.jsx";
+import { NotificationBell } from "../ui/NotificationBell.jsx";
 
 const ADMIN_NAV = [
   { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
@@ -126,20 +127,27 @@ export const AdminLayout = () => {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-charcoal/90 px-4 backdrop-blur-lg lg:hidden">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open admin menu"
-            className="rounded-lg border border-white/10 p-2 text-mist hover:text-ivory"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <div className="flex items-center gap-2">
-            <BrandMark className="h-7 w-7" />
-            <span className="font-serif text-lg font-semibold text-ivory">Anmol Admin</span>
+        <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-charcoal/90 px-4 backdrop-blur-lg lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open admin menu"
+              className="rounded-lg border border-white/10 p-2 text-mist hover:text-ivory lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2 lg:hidden">
+              <BrandMark className="h-7 w-7" />
+              <span className="font-serif text-lg font-semibold text-ivory">Anmol Admin</span>
+            </div>
+            <p className="hidden font-mono text-[11px] tracking-[0.2em] text-mist uppercase lg:block">
+              Store Operations &amp; Live Order Alerts
+            </p>
           </div>
-          <span className="w-9" />
+          <div className="flex items-center gap-3">
+            <NotificationBell role="admin" />
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">

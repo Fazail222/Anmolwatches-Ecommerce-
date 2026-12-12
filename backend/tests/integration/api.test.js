@@ -14,6 +14,7 @@ const { Category } = await import("../../src/models/Category.js");
 const { ContentPage } = await import("../../src/models/ContentPage.js");
 const { Customer } = await import("../../src/models/Customer.js");
 const { InventoryLog } = await import("../../src/models/InventoryLog.js");
+const { Notification } = await import("../../src/models/Notification.js");
 const { Order } = await import("../../src/models/Order.js");
 const { PendingRegistration } = await import("../../src/models/PendingRegistration.js");
 const { Product } = await import("../../src/models/Product.js");
@@ -51,6 +52,7 @@ describe("Anmol Watches End-to-End API", () => {
       ContentPage.deleteMany({}),
       Customer.deleteMany({}),
       InventoryLog.deleteMany({}),
+      Notification.deleteMany({}),
       Order.deleteMany({}),
       PendingRegistration.deleteMany({}),
       Product.deleteMany({}),
@@ -88,6 +90,7 @@ describe("Anmol Watches End-to-End API", () => {
       ContentPage.deleteMany({}),
       Customer.deleteMany({}),
       InventoryLog.deleteMany({}),
+      Notification.deleteMany({}),
       Order.deleteMany({}),
       PendingRegistration.deleteMany({}),
       Product.deleteMany({}),
@@ -882,5 +885,47 @@ describe("Anmol Watches End-to-End API", () => {
     } finally {
       setEmailSenderForTest(null);
     }
+  });
+
+  it("creates detailed in-app notifications for both admin and customer on order placement and supports mark-read", async () => {
+    const adminList = await adminAgent.get("/api/v1/admin/notifications");
+    assert.equal(adminList.status, 200);
+    assert.ok(adminList.body.data.unreadCount >= 1);
+    const adminOrderNotif = adminList.body.data.notifications.find(
+      (n) => n.orderNumber === orderNumber && n.type === "order_placed"
+    );
+    assert.ok(adminOrderNotif);
+    assert.ok(adminOrderNotif.details.total > 0);
+    assert.equal(adminOrderNotif.details.city, "Lahore");
+
+    const custAList = await customerAAgent.get("/api/v1/account/notifications");
+    assert.equal(custAList.status, 200);
+    assert.ok(custAList.body.data.unreadCount >= 1);
+    const custOrderNotif = custAList.body.data.notifications.find(
+      (n) => n.orderNumber === orderNumber && n.type === "order_placed"
+    );
+    assert.ok(custOrderNotif);
+    assert.ok(custOrderNotif.link.includes("/account/orders/"));
+
+    // Isolated from other customers
+    const custBList = await customerBAgent.get("/api/v1/account/notifications");
+    assert.equal(custBList.status, 200);
+    assert.equal(
+      custBList.body.data.notifications.some((n) => n.orderNumber === orderNumber),
+      false
+    );
+
+    // Mark single admin notification read & mark all customer notifications read
+    const readOne = await adminAgent.patch(
+      `/api/v1/admin/notifications/${adminOrderNotif._id}/read`
+    );
+    assert.equal(readOne.status, 200);
+    assert.equal(readOne.body.data.notification.isRead, true);
+
+    const readAllCust = await customerAAgent.patch("/api/v1/account/notifications/read-all");
+    assert.equal(readAllCust.status, 200);
+
+    const custAfter = await customerAAgent.get("/api/v1/account/notifications");
+    assert.equal(custAfter.body.data.unreadCount, 0);
   });
 });

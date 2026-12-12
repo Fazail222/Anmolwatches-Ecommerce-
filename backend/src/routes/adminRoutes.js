@@ -2,6 +2,7 @@ import express from "express";
 import * as authController from "../controllers/authController.js";
 import * as categoryController from "../controllers/categoryController.js";
 import * as inventoryController from "../controllers/inventoryController.js";
+import * as notificationController from "../controllers/notificationController.js";
 import * as orderController from "../controllers/orderController.js";
 import * as productController from "../controllers/productController.js";
 import * as systemController from "../controllers/systemController.js";
@@ -55,8 +56,15 @@ router.get("/auth/me", requireAdminAuth, authController.adminMe);
 // All routes below require authenticated active admin
 router.use(requireAdminAuth);
 
-// Dashboard
+// Dashboard & Notifications
 router.get("/dashboard", systemController.getAdminDashboard);
+router.get("/notifications", notificationController.listAdminNotifications);
+router.patch("/notifications/read-all", notificationController.markAllAdminNotificationsRead);
+router.patch(
+  "/notifications/:id/read",
+  validate({ params: objectIdParamSchema }),
+  notificationController.markAdminNotificationRead
+);
 
 // Standalone image upload (PC -> Cloudinary before product creation)
 router.post("/uploads/images", uploadProductImagesMiddleware, productController.uploadCloudinaryImages);

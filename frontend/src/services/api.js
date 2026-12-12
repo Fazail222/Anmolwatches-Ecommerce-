@@ -79,6 +79,10 @@ export const api = {
   addAddress: (data) => http.post("/account/addresses", data),
   updateAddress: (id, data) => http.patch(`/account/addresses/${id}`, data),
   deleteAddress: (id) => http.delete(`/account/addresses/${id}`),
+  getCustomerNotifications: (limit = 20) =>
+    http.get("/account/notifications", { params: { limit } }),
+  markCustomerNotificationRead: (id) => http.patch(`/account/notifications/${id}/read`),
+  markAllCustomerNotificationsRead: () => http.patch("/account/notifications/read-all"),
 
   // Checkout & Confirmation
   createOrder: (data) => http.post("/orders", data),
@@ -94,6 +98,10 @@ export const api = {
 
   // Admin Dashboard & Settings
   getAdminDashboard: () => http.get("/admin/dashboard"),
+  getAdminNotifications: (limit = 25) =>
+    http.get("/admin/notifications", { params: { limit } }),
+  markAdminNotificationRead: (id) => http.patch(`/admin/notifications/${id}/read`),
+  markAllAdminNotificationsRead: () => http.patch("/admin/notifications/read-all"),
   getAdminSettings: () => http.get("/admin/settings"),
   updateAdminSettings: (data) => http.patch("/admin/settings", data),
 

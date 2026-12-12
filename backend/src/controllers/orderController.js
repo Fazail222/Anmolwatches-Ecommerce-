@@ -1,3 +1,4 @@
+import * as notificationService from "../services/notificationService.js";
 import * as orderService from "../services/orderService.js";
 import {
   sendCustomerOrderPlacedEmail,
@@ -9,6 +10,14 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const createOrder = asyncHandler(async (req, res) => {
   const { order, idempotentReplay } = await orderService.createOrder(req.customer, req.body);
+
+  if (!idempotentReplay && order) {
+    try {
+      await notificationService.notifyOrderPlaced(order, req.customer);
+    } catch (err) {
+      console.error(`[Notifications] Order placed notice failed (${order.orderNumber}):`, err.message);
+    }
+  }
 
   res.status(idempotentReplay ? 200 : 201).json({
     success: true,
@@ -46,6 +55,14 @@ export const getAdminOrder = asyncHandler(async (req, res) => {
 
 export const updateOrderStatus = asyncHandler(async (req, res) => {
   const order = await orderService.updateOrderStatus(req.params.id, req.body, req.admin._id);
+  try {
+    await notificationService.notifyCustomerOrderUpdate(order, {
+      note: req.body?.note,
+      updateType: "status",
+    });
+  } catch (err) {
+    console.error(`[Notifications] Status update notice failed (${order.orderNumber}):`, err.message);
+  }
   res.status(200).json({ success: true, data: order });
 
   sendOrderStatusUpdateEmail(order, { note: req.body?.note, updateType: "status" }).catch((err) => {
@@ -55,6 +72,14 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
 
 export const updateOrderPayment = asyncHandler(async (req, res) => {
   const order = await orderService.updateOrderPayment(req.params.id, req.body, req.admin._id);
+  try {
+    await notificationService.notifyCustomerOrderUpdate(order, {
+      note: req.body?.note,
+      updateType: "payment",
+    });
+  } catch (err) {
+    console.error(`[Notifications] Payment update notice failed (${order.orderNumber}):`, err.message);
+  }
   res.status(200).json({ success: true, data: order });
 
   sendOrderPaymentUpdateEmail(order, { note: req.body?.note }).catch((err) => {
@@ -64,6 +89,14 @@ export const updateOrderPayment = asyncHandler(async (req, res) => {
 
 export const updateOrderTracking = asyncHandler(async (req, res) => {
   const order = await orderService.updateOrderTracking(req.params.id, req.body);
+  try {
+    await notificationService.notifyCustomerOrderUpdate(order, {
+      note: "Tracking information has been added to your shipment.",
+      updateType: "tracking",
+    });
+  } catch (err) {
+    console.error(`[Notifications] Tracking notice failed (${order.orderNumber}):`, err.message);
+  }
   res.status(200).json({ success: true, data: order });
 
   sendOrderStatusUpdateEmail(order, {
@@ -82,6 +115,11 @@ export const updateOrderNotes = asyncHandler(async (req, res) => {
 export const cancelOrder = asyncHandler(async (req, res) => {
   const note = req.body?.note || "Order cancelled by admin";
   const order = await orderService.cancelOrder(req.params.id, note, req.admin._id);
+  try {
+    await notificationService.notifyCustomerOrderUpdate(order, { note, updateType: "status" });
+  } catch (err) {
+    console.error(`[Notifications] Cancellation notice failed (${order.orderNumber}):`, err.message);
+  }
   res.status(200).json({ success: true, data: order });
 
   sendOrderStatusUpdateEmail(order, { note, updateType: "status" }).catch((err) => {

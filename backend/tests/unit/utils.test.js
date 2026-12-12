@@ -118,6 +118,9 @@ describe("SendGrid order email service", () => {
 
       assert.equal(sent.length, 4);
       assert.equal(sent[0].to, "owner@anmolwatches.pk");
+      assert.equal(sent[0].trackingSettings?.clickTracking?.enable, false);
+      assert.equal(sent[0].trackingSettings?.openTracking?.enable, false);
+      assert.ok(sent[0].headers?.["X-Entity-Ref-ID"]);
       assert.ok(sent[0].html.includes("15,500"));
       assert.ok(sent[0].html.includes("House 10, Gulberg III"));
 

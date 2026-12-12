@@ -7,6 +7,7 @@ import { useCart } from "../../hooks/useCart.js";
 import { useSettings } from "../../hooks/useSettings.js";
 import { BrandLogo } from "../ui/BrandLogo.jsx";
 import { CustomerAvatar } from "../ui/CustomerAvatar.jsx";
+import { NotificationBell } from "../ui/NotificationBell.jsx";
 
 const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
@@ -288,6 +289,8 @@ export const SiteHeader = () => {
                 {customer ? firstName : "Sign in"}
               </span>
             </Link>
+
+            {customer && <NotificationBell role="customer" buttonClassName={iconBtn} />}
 
             <button
               type="button"

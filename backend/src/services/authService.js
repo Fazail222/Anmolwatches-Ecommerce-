@@ -110,7 +110,7 @@ export const registerCustomer = async ({ name, email, password, phone = "" }) =>
         attempts: 0,
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
   );
 
   await sendRegistrationOtpEmail({

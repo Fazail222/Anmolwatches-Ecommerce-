@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import sgMail from "@sendgrid/mail";
 import { Customer } from "../models/Customer.js";
 
@@ -14,6 +15,7 @@ const escapeHtml = (value = "") =>
 
 let isInitialized = false;
 let customSender = null;
+let warnedFreeMailerFrom = false;
 
 /**
  * Allows tests to stub email delivery without hitting the SendGrid network API.
@@ -33,7 +35,7 @@ function getMailer() {
   return sgMail;
 }
 
-async function sendWithSendGrid({ to, subject, html, text, replyTo }) {
+async function sendWithSendGrid({ to, subject, html, text, replyTo, category = "transactional" }) {
   if (!to) return null;
 
   const fromEmail =
@@ -51,6 +53,15 @@ async function sendWithSendGrid({ to, subject, html, text, replyTo }) {
     subject,
     html,
     text,
+    headers: {
+      "X-Entity-Ref-ID": crypto.randomUUID(),
+    },
+    categories: ["anmol-watches", category],
+    trackingSettings: {
+      clickTracking: { enable: false, enableText: false },
+      openTracking: { enable: false },
+      subscriptionTracking: { enable: false },
+    },
     ...(replyTo ? { replyTo } : {}),
   };
 
@@ -64,6 +75,16 @@ async function sendWithSendGrid({ to, subject, html, text, replyTo }) {
 
   if (!fromEmail) {
     throw new Error("SENDGRID_FROM_EMAIL or STORE_OWNER_EMAIL is missing in .env");
+  }
+
+  if (
+    !warnedFreeMailerFrom &&
+    /@(gmail|yahoo|outlook|hotmail|live|icloud)\.com$/i.test(fromEmail)
+  ) {
+    warnedFreeMailerFrom = true;
+    console.warn(
+      `[SendGrid] Using free webmail address "${fromEmail}" as SENDGRID_FROM_EMAIL can cause Gmail DMARC spam filtering. For best inbox delivery, verify a custom domain in SendGrid Domain Authentication.`
+    );
   }
 
   const mailer = getMailer();
@@ -172,6 +193,41 @@ async function resolveCustomerEmail(order, metaEmail) {
   }
 }
 
+function wrapTransactionalHtml({ preheader = "", eyebrow, heading, bodyHtml, footerNote }) {
+  const supportEmail = process.env.STORE_OWNER_EMAIL || process.env.SENDGRID_FROM_EMAIL || "";
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;">
+    <span style="display:none!important;visibility:hidden;mso-hide:all;font-size:1px;color:#f4f4f5;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">${escapeHtml(preheader)}</span>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f4f5;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:10px;overflow:hidden;">
+            <tr>
+              <td style="padding:20px 24px;border-bottom:2px solid #059669;background-color:#ffffff;">
+                <p style="margin:0;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#059669;font-weight:700;">${eyebrow}</p>
+                <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;color:#111827;font-weight:700;">${escapeHtml(heading)}</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px;font-size:14px;line-height:1.65;color:#27272a;">
+                ${bodyHtml}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px;background-color:#fafafa;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.5;color:#71717a;">
+                <p style="margin:0;">${escapeHtml(footerNote || "This transactional message was sent by Anmol Watches regarding your store activity.")}</p>
+                ${supportEmail ? `<p style="margin:4px 0 0;">Support: <a href="mailto:${escapeHtml(supportEmail)}" style="color:#059669;text-decoration:none;">${escapeHtml(supportEmail)}</a></p>` : ""}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
 const buildItemsRowsHtml = (items, currency) =>
   items
     .map((item) => {
@@ -203,38 +259,36 @@ export async function sendNewOrderNotification(order, authCustomer = null) {
     .map((item) => `- ${item.name || item.title || "Watch"} x${item.quantity || 1}`)
     .join("\n");
 
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #10b981;border-radius:12px;overflow:hidden;color:#111827;">
-      <div style="background:#0a0a0a;color:#ffffff;padding:20px 24px;border-bottom:2px solid #10b981;">
-        <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#34d399;font-weight:700;">Anmol Watches &bull; New Order Alert</p>
-        <h2 style="margin:6px 0 0;font-size:22px;">Order #${escapeHtml(meta.orderRef)}</h2>
-      </div>
-      <div style="padding:24px;">
-        <p style="margin-top:0;font-size:14px;line-height:1.7;">
-          <strong>Customer:</strong> ${escapeHtml(meta.customerName)}<br/>
-          <strong>Phone:</strong> ${escapeHtml(meta.customerPhone)}<br/>
-          <strong>Email:</strong> ${escapeHtml(meta.customerEmail || "Not provided")}<br/>
-          <strong>Address:</strong> ${escapeHtml(meta.fullAddress)}<br/>
-          <strong>Payment:</strong> ${escapeHtml(meta.paymentMethod)} (${escapeHtml(meta.paymentStatus)})
-        </p>
+  const html = wrapTransactionalHtml({
+    preheader: `New order #${meta.orderRef} placed by ${meta.customerName} for ${meta.currency} ${meta.total.toLocaleString()}`,
+    eyebrow: "Anmol Watches &bull; New Order Alert",
+    heading: `Order #${meta.orderRef}`,
+    bodyHtml: `
+      <p style="margin-top:0;font-size:14px;line-height:1.7;">
+        <strong>Customer:</strong> ${escapeHtml(meta.customerName)}<br/>
+        <strong>Phone:</strong> ${escapeHtml(meta.customerPhone)}<br/>
+        <strong>Email:</strong> ${escapeHtml(meta.customerEmail || "Not provided")}<br/>
+        <strong>Address:</strong> ${escapeHtml(meta.fullAddress)}<br/>
+        <strong>Payment:</strong> ${escapeHtml(meta.paymentMethod)} (${escapeHtml(meta.paymentStatus)})
+      </p>
 
-        <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:16px;">
-          <thead>
-            <tr style="background:#0a0a0a;color:#34d399;">
-              <th style="text-align:left;padding:10px 8px;">Item</th>
-              <th style="text-align:center;padding:10px 8px;">Qty</th>
-              <th style="text-align:right;padding:10px 8px;">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>${itemsHtml}</tbody>
-        </table>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:16px;">
+        <thead>
+          <tr style="background:#f4f4f5;color:#111827;border-bottom:2px solid #059669;">
+            <th style="text-align:left;padding:10px 8px;">Item</th>
+            <th style="text-align:center;padding:10px 8px;">Qty</th>
+            <th style="text-align:right;padding:10px 8px;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
 
-        <p style="text-align:right;font-size:17px;margin:18px 0 0;">
-          Total: <strong style="color:#059669;">${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}</strong>
-        </p>
-      </div>
-    </div>
-  `;
+      <p style="text-align:right;font-size:17px;margin:18px 0 0;">
+        Total: <strong style="color:#059669;">${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}</strong>
+      </p>
+    `,
+    footerNote: "Automated store order notification for Anmol Watches administrators.",
+  });
 
   const text = [
     `New Order #${meta.orderRef}`,
@@ -251,9 +305,10 @@ export async function sendNewOrderNotification(order, authCustomer = null) {
   return sendWithSendGrid({
     to: ownerEmail,
     replyTo: meta.customerEmail || undefined,
-    subject: `New Order #${meta.orderRef} — ${meta.customerName} (${meta.currency} ${meta.total.toLocaleString()})`,
+    subject: `New Order #${meta.orderRef} from ${meta.customerName}`,
     html,
     text,
+    category: "order-admin-alert",
   });
 }
 
@@ -271,36 +326,34 @@ export async function sendCustomerOrderPlacedEmail(order, authCustomer = null) {
     .map((item) => `- ${item.name || item.title || "Watch"} x${item.quantity || 1}`)
     .join("\n");
 
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #10b981;border-radius:12px;overflow:hidden;color:#111827;">
-      <div style="background:#0a0a0a;color:#ffffff;padding:20px 24px;border-bottom:2px solid #10b981;">
-        <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#34d399;font-weight:700;">Anmol Watches &bull; Order Received</p>
-        <h2 style="margin:6px 0 0;font-size:21px;">Thank you for your order, ${escapeHtml(meta.customerName)}</h2>
-      </div>
-      <div style="padding:24px;font-size:14px;line-height:1.7;">
-        <p style="margin-top:0;">We have received your order <strong>#${escapeHtml(meta.orderRef)}</strong>. Our team will verify your details and keep you updated by email at every step.</p>
-        <p style="margin:14px 0;">
-          <strong>Delivery Address:</strong> ${escapeHtml(meta.fullAddress)}<br/>
-          <strong>Payment Method:</strong> ${escapeHtml(meta.paymentMethod)} (${escapeHtml(meta.paymentStatus)})
-        </p>
+  const html = wrapTransactionalHtml({
+    preheader: `Order #${meta.orderRef} received. Total: ${meta.currency} ${meta.total.toLocaleString()}`,
+    eyebrow: "Anmol Watches &bull; Order Received",
+    heading: `Thank you for your order, ${meta.customerName}`,
+    bodyHtml: `
+      <p style="margin-top:0;">We have received your order <strong>#${escapeHtml(meta.orderRef)}</strong>. Our team will verify your details and keep you updated by email at every step.</p>
+      <p style="margin:14px 0;">
+        <strong>Delivery Address:</strong> ${escapeHtml(meta.fullAddress)}<br/>
+        <strong>Payment Method:</strong> ${escapeHtml(meta.paymentMethod)} (${escapeHtml(meta.paymentStatus)})
+      </p>
 
-        <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:16px;">
-          <thead>
-            <tr style="background:#0a0a0a;color:#34d399;">
-              <th style="text-align:left;padding:10px 8px;">Item</th>
-              <th style="text-align:center;padding:10px 8px;">Qty</th>
-              <th style="text-align:right;padding:10px 8px;">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>${itemsHtml}</tbody>
-        </table>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:16px;">
+        <thead>
+          <tr style="background:#f4f4f5;color:#111827;border-bottom:2px solid #059669;">
+            <th style="text-align:left;padding:10px 8px;">Item</th>
+            <th style="text-align:center;padding:10px 8px;">Qty</th>
+            <th style="text-align:right;padding:10px 8px;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
 
-        <p style="text-align:right;font-size:17px;margin:18px 0 0;">
-          Total: <strong style="color:#059669;">${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}</strong>
-        </p>
-      </div>
-    </div>
-  `;
+      <p style="text-align:right;font-size:17px;margin:18px 0 0;">
+        Total: <strong style="color:#059669;">${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}</strong>
+      </p>
+    `,
+    footerNote: "You received this confirmation because you placed an order on Anmol Watches.",
+  });
 
   const text = [
     `Hi ${meta.customerName},`,
@@ -317,9 +370,10 @@ export async function sendCustomerOrderPlacedEmail(order, authCustomer = null) {
   return sendWithSendGrid({
     to: toEmail,
     replyTo: process.env.STORE_OWNER_EMAIL || undefined,
-    subject: `Order Received #${meta.orderRef} — Anmol Watches`,
+    subject: `Order Received #${meta.orderRef} - Anmol Watches`,
     html,
     text,
+    category: "order-receipt",
   });
 }
 
@@ -422,32 +476,26 @@ export async function sendOrderStatusUpdateEmail(
     ? `<p style="margin:14px 0;padding:12px 14px;background:#f3f4f6;border-radius:6px;font-size:13px;color:#374151;"><strong>Note from our team:</strong> ${escapeHtml(note)}</p>`
     : "";
 
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #10b981;border-radius:12px;overflow:hidden;color:#111827;">
-      <div style="background:#0a0a0a;color:#ffffff;padding:20px 24px;border-bottom:2px solid #10b981;">
-        <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#34d399;font-weight:700;">Anmol Watches &bull; Order Update</p>
-        <h2 style="margin:6px 0 0;font-size:21px;">${escapeHtml(copy.heading)}</h2>
-      </div>
-      <div style="padding:24px;font-size:14px;line-height:1.7;">
-        <p style="margin-top:0;">Hi ${escapeHtml(meta.customerName)},</p>
-        <p>${escapeHtml(copy.message)}</p>
+  const html = wrapTransactionalHtml({
+    preheader: `Order #${meta.orderRef}: ${copy.heading}`,
+    eyebrow: "Anmol Watches &bull; Order Update",
+    heading: copy.heading,
+    bodyHtml: `
+      <p style="margin-top:0;">Hi ${escapeHtml(meta.customerName)},</p>
+      <p>${escapeHtml(copy.message)}</p>
 
-        <p style="margin:16px 0;">
-          <strong>Order Number:</strong> #${escapeHtml(meta.orderRef)}<br/>
-          <strong>Order Status:</strong> <span style="text-transform:uppercase;font-weight:700;color:#059669;">${escapeHtml(meta.orderStatus)}</span><br/>
-          <strong>Payment Status:</strong> <span style="text-transform:uppercase;font-weight:700;color:#111827;">${escapeHtml(meta.paymentStatus.replace(/_/g, " "))}</span><br/>
-          <strong>Order Total:</strong> ${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}
-        </p>
+      <p style="margin:16px 0;">
+        <strong>Order Number:</strong> #${escapeHtml(meta.orderRef)}<br/>
+        <strong>Order Status:</strong> <span style="text-transform:uppercase;font-weight:700;color:#059669;">${escapeHtml(meta.orderStatus)}</span><br/>
+        <strong>Payment Status:</strong> <span style="text-transform:uppercase;font-weight:700;color:#111827;">${escapeHtml(meta.paymentStatus.replace(/_/g, " "))}</span><br/>
+        <strong>Order Total:</strong> ${escapeHtml(meta.currency)} ${meta.total.toLocaleString()}
+      </p>
 
-        ${trackingHtml}
-        ${noteHtml}
-
-        <p style="margin-bottom:0;color:#6b7280;font-size:13px;">
-          If you have any questions, simply reply to this email.
-        </p>
-      </div>
-    </div>
-  `;
+      ${trackingHtml}
+      ${noteHtml}
+    `,
+    footerNote: "You received this update because you placed an order on Anmol Watches.",
+  });
 
   const text = [
     `Hi ${meta.customerName},`,
@@ -468,9 +516,10 @@ export async function sendOrderStatusUpdateEmail(
   return sendWithSendGrid({
     to: toEmail,
     replyTo: process.env.STORE_OWNER_EMAIL || undefined,
-    subject: `${copy.heading} — Order #${meta.orderRef}`,
+    subject: `${copy.heading} - Order #${meta.orderRef}`,
     html,
     text,
+    category: "order-update",
   });
 }
 
@@ -495,24 +544,22 @@ async function sendOtpEmail({
 }) {
   if (!to || !otp) return null;
 
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #10b981;border-radius:12px;overflow:hidden;color:#111827;">
-      <div style="background:#0a0a0a;color:#ffffff;padding:20px 24px;border-bottom:2px solid #10b981;">
-        <p style="margin:0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#34d399;font-weight:700;">${badgeLabel}</p>
-        <h2 style="margin:6px 0 0;font-size:21px;">${escapeHtml(heading)}</h2>
+  const html = wrapTransactionalHtml({
+    preheader: `Your one-time verification code expires in 10 minutes.`,
+    eyebrow: badgeLabel,
+    heading,
+    bodyHtml: `
+      <p style="margin-top:0;">Hi ${escapeHtml(name)},</p>
+      <p>${introHtml}</p>
+      <div style="margin:22px 0;padding:18px;text-align:center;background:#f4f4f5;border:1px solid #d4d4d8;border-radius:8px;font-family:monospace;font-size:30px;font-weight:700;letter-spacing:8px;color:#065f46;">
+        ${escapeHtml(otp)}
       </div>
-      <div style="padding:24px;font-size:14px;line-height:1.7;">
-        <p style="margin-top:0;">Hi ${escapeHtml(name)},</p>
-        <p>${introHtml}</p>
-        <div style="margin:22px 0;padding:18px;text-align:center;background:#ecfdf5;border:1px solid #10b981;border-radius:10px;font-family:monospace;font-size:30px;font-weight:700;letter-spacing:8px;color:#065f46;">
-          ${escapeHtml(otp)}
-        </div>
-        <p style="margin-bottom:0;color:#6b7280;font-size:13px;">
-          ${escapeHtml(disclaimerText)}
-        </p>
-      </div>
-    </div>
-  `;
+      <p style="margin-bottom:0;color:#52525b;font-size:13px;">
+        ${escapeHtml(disclaimerText)}
+      </p>
+    `,
+    footerNote: "Security verification email requested via Anmol Watches.",
+  });
 
   const text = [
     `Hi ${name},`,
@@ -529,6 +576,7 @@ async function sendOtpEmail({
     subject,
     html,
     text,
+    category: "otp-verification",
   });
 }
 
@@ -543,7 +591,7 @@ export async function sendPasswordResetOtpEmail({ to, name = "Customer", otp }) 
       "Use the 6-digit verification code below to reset your Anmol Watches account password. This code expires in <strong>10 minutes</strong>.",
     introText: `Your Anmol Watches password reset OTP is: ${otp}`,
     disclaimerText: "If you did not request a password reset, you can safely ignore this email.",
-    subject: `${otp} is your Anmol Watches password reset code`,
+    subject: "Anmol Watches password reset verification code",
   });
 }
 
@@ -558,6 +606,6 @@ export async function sendRegistrationOtpEmail({ to, name = "Customer", otp }) {
       "Use the 6-digit verification code below to verify your email and complete your Anmol Watches account registration. This code expires in <strong>10 minutes</strong>.",
     introText: `Your Anmol Watches account verification OTP is: ${otp}`,
     disclaimerText: "If you did not try to create an account, you can safely ignore this email.",
-    subject: `${otp} is your Anmol Watches verification code`,
+    subject: "Anmol Watches email verification code",
   });
 }
