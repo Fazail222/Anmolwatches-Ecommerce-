@@ -1,8 +1,9 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, Watch } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageTransition } from "../../components/ui/PageTransition.jsx";
+import { ScriptText, Underline } from "../../components/ui/AnimatedText.jsx";
 import {
   CountUpMetric,
   CrosshairDivider,
@@ -42,16 +43,8 @@ export const HeritagePage = () => {
   const [loading, setLoading] = useState(true);
   const reduceMotion = useReducedMotion();
 
-  const heroRef = useRef(null);
   const trackRef = useRef(null);
   const progress = useTimelineScroll(trackRef);
-
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const dialRotate = useTransform(heroScroll, [0, 1], [0, 48]);
-  const dialScale = useTransform(heroScroll, [0, 1], [1, 0.9]);
 
   useEffect(() => {
     let active = true;
@@ -75,74 +68,44 @@ export const HeritagePage = () => {
 
   return (
     <PageTransition className="overflow-x-clip">
-      {/* 01 HERO: Architectural Heritage Banner */}
-      <section
-        ref={heroRef}
-        className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]"
-      >
-        <div
+      {/* 01 HERO: centered text over looping video */}
+      <section className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]">
+        <video
+          src="/heritage.mp4"
+          autoPlay={!reduceMotion}
+          loop
+          muted
+          playsInline
+          preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 h-[500px] w-[500px] rounded-full blur-3xl"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(52,211,153,0.14) 0%, rgba(255,255,255,0.03) 45%, transparent 72%)",
-          }}
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
         />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/60" />
 
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
-          <div className="lg:col-span-7">
-            <h1 className="max-w-[12ch] font-display text-[2.75rem] leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
-              Crafted For Every Hour.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-mist sm:text-lg">
-              {page?.intro ||
-                "Who we are, how we curate our calibres, how every piece is inspected before dispatch, and how we stand behind each watch across Pakistan."}
-            </p>
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-32">
+          <h1 className="max-w-[12ch] font-display text-[2.75rem] leading-[0.9] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-8xl">
+            Crafted For Every <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-emerald-300">Hour</ScriptText>
+</Underline>.
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-mist sm:text-lg">
+            {page?.intro ||
+              "Who we are, how we curate our calibres, how every piece is inspected before dispatch, and how we stand behind each watch across Pakistan."}
+          </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-950 uppercase transition hover:bg-neutral-200"
-              >
-                Explore Collection <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition hover:border-white/50"
-              >
-                Speak With Concierge
-              </Link>
-            </div>
-          </div>
-
-          {/* Right: Scroll-driven rotating architectural calibre emblem */}
-          <div className="flex justify-center lg:col-span-5">
-            <motion.div
-              style={reduceMotion ? undefined : { rotate: dialRotate, scale: dialScale }}
-              className="relative flex h-64 w-64 items-center justify-center rounded-full border border-white/15 bg-gradient-to-b from-[#151515] to-[#060606] shadow-[0_30px_80px_rgba(0,0,0,0.85)] sm:h-80 sm:w-80"
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-950 uppercase transition hover:bg-neutral-200"
             >
-              <div className="absolute inset-4 rounded-full border border-white/10" />
-              <div className="absolute inset-10 rounded-full border border-dashed border-emerald-400/25" />
-              {[0, 90, 180, 270].map((deg) => (
-                <span
-                  key={deg}
-                  aria-hidden="true"
-                  style={{ transform: `rotate(${deg}deg)` }}
-                  className="absolute inset-2 flex justify-center"
-                >
-                  <span className="h-2.5 w-0.5 rounded-full bg-emerald-400" />
-                </span>
-              ))}
-              <div className="text-center">
-                <Watch className="mx-auto h-8 w-8 text-emerald-300" />
-                <p className="mt-2 font-display text-3xl font-bold tracking-tight text-white uppercase">
-                  Calibre PK
-                </p>
-                <p className="font-mono text-[10px] tracking-[0.24em] text-mist uppercase">
-                  Inspected • Verified
-                </p>
-              </div>
-            </motion.div>
+              Explore Collection <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition hover:border-white/50"
+            >
+              Speak With Concierge
+            </Link>
           </div>
         </div>
 
@@ -159,7 +122,9 @@ export const HeritagePage = () => {
                   02 / Our Standard
                 </p>
                 <h2 className="mt-3 font-display text-4xl leading-[0.94] font-bold tracking-tight uppercase sm:text-5xl">
-                  Built To Endure
+                  Built To <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-black">Endure</ScriptText>
+</Underline>
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
                   Buying a watch online should feel as reassuring as inspecting it across a master
@@ -226,7 +191,7 @@ export const HeritagePage = () => {
         </div>
       </section>
 
-      {/* 03 LIGHT-SURFACE CORE PILLARS (Avera Light Variant) */}
+      {/* 03 LIGHT-SURFACE CORE PILLARS */}
       <section className="arch-grid-light border-b border-neutral-900/10 bg-[#f4f4f4] py-16 text-neutral-950 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal variant="fadeUp" className="border-b border-neutral-900/15 pb-6">
@@ -234,7 +199,9 @@ export const HeritagePage = () => {
               03 / Curation Pillars
             </p>
             <h2 className="mt-2 font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl lg:text-6xl">
-              How We Select Every Piece
+              How We Select <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-black">Every Piece</ScriptText>
+</Underline>
             </h2>
           </ScrollReveal>
 

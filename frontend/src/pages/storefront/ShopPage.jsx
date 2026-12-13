@@ -8,6 +8,7 @@ import { PageTransition } from "../../components/ui/PageTransition.jsx";
 import { Pagination } from "../../components/ui/Pagination.jsx";
 import { ProductGridSkeleton } from "../../components/ui/Skeletons.jsx";
 import { useSettings } from "../../hooks/useSettings.js";
+import { ScriptText, Underline } from "../../components/ui/AnimatedText.jsx";
 import { api } from "../../services/api.js";
 
 const SORT_OPTIONS = [
@@ -117,7 +118,7 @@ export const ShopPage = () => {
   ].filter(Boolean);
 
   const total = meta?.total ?? products.length;
-  const heading = activeCategory?.name || (filters.featured ? "Featured watches" : "All watches");
+  const heading = activeCategory?.name || (filters.featured ? "Featured watches" : "watches");
 
   return (
     <div
@@ -134,7 +135,10 @@ export const ShopPage = () => {
 
       <PageTransition className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <header>
-          <h1 className="font-display text-5xl font-bold tracking-tight text-white uppercase sm:text-7xl">{heading}</h1>
+          <h1 className="font-display text-5xl font-bold tracking-tight text-white uppercase sm:text-7xl">ALL{" "}
+<Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-emerald-300">{heading}</ScriptText>
+</Underline></h1>
           <p aria-live="polite" className="mt-2 h-5 text-sm text-mist">
             {!loading && !errorMsg && `${total} ${total === 1 ? "watch" : "watches"}`}
             {!loading && !errorMsg && filters.search && ` matching “${filters.search}”`}

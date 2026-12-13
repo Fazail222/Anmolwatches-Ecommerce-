@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ProductCard } from "../../components/products/ProductCard.jsx";
 import { PageTransition } from "../../components/ui/PageTransition.jsx";
+import { ScriptText, Underline } from "../../components/ui/AnimatedText.jsx";
 import {
   CountUpMetric,
   CrosshairDivider,
@@ -445,13 +446,29 @@ export const HomePage = () => {
           ref={heroRef}
           className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505]"
         >
+          {/* Looping background video */}
+          <video
+            src="/hero.mp4"
+            autoPlay={!reduceMotion}
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          {/* Dark overlay so the text stays readable */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/60" />
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:min-h-[calc(100svh-5.5rem)] lg:grid-cols-[1.05fr_1fr] lg:px-8 lg:py-14">
             <motion.div variants={heroParent} initial="hidden" animate="show">
               <motion.h1
                 variants={heroChild}
                 className="max-w-[11ch] font-display text-[2.75rem] leading-[0.92] font-bold tracking-tight text-white uppercase sm:text-7xl lg:text-[5.5rem]"
               >
-                Time That Powers Human Precision.
+               Time That Powers Human{" "}
+<Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-emerald-300">Precision.</ScriptText>
+</Underline>
               </motion.h1>
 
               <motion.p
@@ -535,7 +552,10 @@ export const HomePage = () => {
                     02 / Standards
                   </p>
                   <h2 className="mt-3 font-display text-4xl leading-[0.94] font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
-                    Elite Craftsmanship
+                   Elite{" "}
+<Underline>
+  <ScriptText>Craftsmanship</ScriptText>
+</Underline>
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
                     Every watch is pressure-checked, photographed, and sealed by our horology team
@@ -623,7 +643,10 @@ export const HomePage = () => {
                     03 / Categories
                   </p>
                   <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-neutral-950 uppercase sm:text-5xl lg:text-6xl">
-                    Browse By Style
+                    Browse By{" "}
+<Underline>
+  <ScriptText>Style</ScriptText>
+</Underline>
                   </h2>
                 </div>
                 <Link

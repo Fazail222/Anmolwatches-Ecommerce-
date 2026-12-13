@@ -8,6 +8,7 @@ import { WhatsAppButton } from "../../components/ui/WhatsAppButton.jsx";
 import { useSettings } from "../../hooks/useSettings.js";
 import { api } from "../../services/api.js";
 import { buildFallback, enrichPage, parseSections } from "../../utils/contentPages.js";
+import { ScriptText, Underline } from "../../components/ui/AnimatedText.jsx";
 
 const stripTags = (html = "") =>
   html
@@ -116,10 +117,26 @@ export const FaqPage = () => {
   return (
     <PageTransition className="overflow-x-clip">
       {/* Header */}
-      <section className="arch-grid border-b border-white/10 bg-[#050505] pt-14 pb-12 sm:pt-20">
+     <section className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505] pt-14 pb-12 sm:pt-20">
+  {/* Looping background video */}
+  <video
+    src="/faq.mp4"
+    autoPlay={!reduceMotion}
+    loop
+    muted
+    playsInline
+    preload="auto"
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
+  />
+  {/* Dark overlay so the text stays readable */}
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/65" />
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          
           <h1 className="font-display text-4xl leading-[0.94] font-bold tracking-tight text-white uppercase sm:text-6xl lg:text-7xl">
-            {page?.title || "Frequently Asked Questions"}
+            Frequently Asked <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-emerald-300">Questions</ScriptText>
+</Underline>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
             {page?.intro ||

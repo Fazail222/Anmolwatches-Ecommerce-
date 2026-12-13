@@ -121,7 +121,19 @@ export const ContentInfoPage = ({ slug }) => {
   return (
     <>
       <style>{STYLES}</style>
-
+{/* Looping background video */}
+          <video
+            src="/hero.mp4"
+            autoPlay={!reduceMotion}
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          {/* Dark overlay so the text stays readable */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/60" />
       <PageTransition className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         {loading ? (
           <div className="glass-panel rounded-3xl p-8 sm:p-12" aria-busy="true" aria-label="Loading page">

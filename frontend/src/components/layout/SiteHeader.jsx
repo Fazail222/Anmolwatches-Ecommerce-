@@ -148,9 +148,9 @@ export const SiteHeader = () => {
               <Menu className="h-5 w-5" />
             </button>
 
-            <Link to="/" aria-label={storeName} className={`group flex min-w-0 items-center rounded-xl py-1 ${focusRing}`}>
-              <BrandLogo markClassName="h-9 w-9 shrink-0 transition duration-500 motion-safe:group-hover:scale-105 sm:h-10 sm:w-10" />
-            </Link>
+           <Link to="/" aria-label={storeName} className={`group flex min-w-0 items-center rounded-xl py-1 ${focusRing}`}>
+  <BrandLogo markClassName="h-14 w-14 shrink-0 object-contain transition duration-500 motion-safe:group-hover:scale-105 sm:h-14 sm:w-14" />
+</Link>
           </div>
 
           {/* Desktop navigation */}

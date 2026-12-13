@@ -16,6 +16,7 @@ import { PageTransition } from "../../components/ui/PageTransition.jsx";
 import { CrosshairDivider, ScrollReveal } from "../../components/ui/ScrollPrimitives.jsx";
 import { WhatsAppButton } from "../../components/ui/WhatsAppButton.jsx";
 import { useSettings } from "../../hooks/useSettings.js";
+import { ScriptText, Underline } from "../../components/ui/AnimatedText.jsx";
 
 // Support hours in Pakistan time. Days: 0 = Sunday … 6 = Saturday.
 const HOURS = { days: [1, 2, 3, 4, 5, 6], open: 10, close: 20, tz: "Asia/Karachi" };
@@ -158,34 +159,29 @@ export const ContactPage = () => {
 
   return (
     <PageTransition className="overflow-x-clip">
-      {/* Header */}
-      <section className="arch-grid border-b border-white/10 bg-[#050505] pt-14 pb-12 sm:pt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-start gap-4">
-            <p
-              role="status"
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] ${
-                status.open
-                  ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-300"
-                  : "border-white/15 bg-white/[0.03] text-mist"
-              }`}
-            >
-              <span className="relative flex h-2 w-2" aria-hidden>
-                {status.open && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-                )}
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${
-                    status.open ? "bg-emerald-400" : "bg-mist/60"
-                  }`}
-                />
-              </span>
-              {status.text}
-            </p>
-          </div>
+    {/* Header */}
+      <section className="arch-grid relative isolate overflow-hidden border-b border-white/10 bg-[#050505] pt-14 pb-12 sm:pt-20">
+        {/* Looping background video */}
+        <video
+          src="/hero.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover motion-reduce:hidden"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-black/65" />
+
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
+     
 
           <h1 className="mt-5 max-w-[14ch] font-display text-[2.75rem] leading-[0.92] font-bold tracking-tight text-white uppercase sm:text-6xl lg:text-7xl">
             Direct Horology Concierge
+            <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-emerald-300"> Concierge</ScriptText>
+</Underline>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
             Ask about an active order, wrist sizing, or manual payment confirmation. WhatsApp is our
@@ -195,7 +191,7 @@ export const ContactPage = () => {
           <CrosshairDivider
             leftLabel="01 CONCIERGE"
             rightLabel="MON–SAT • 10AM–8PM PKT"
-            className="mt-10 px-0!"
+            className="mt-10 w-full px-0!"
           />
         </div>
       </section>
@@ -312,7 +308,9 @@ export const ContactPage = () => {
                   03 / Policy Snapshot
                 </p>
                 <h2 className="mt-2 font-display text-4xl font-bold tracking-tight uppercase sm:text-5xl">
-                  Before You Ask
+                  Before You <Underline delay={1.6}>
+  <ScriptText delay={0.5} className="text-black"> Ask</ScriptText>
+</Underline>
                 </h2>
 
                 <div className="mt-6 space-y-6 divide-y divide-neutral-900/10">
