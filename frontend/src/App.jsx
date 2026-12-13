@@ -27,7 +27,7 @@ import { HomePage } from "./pages/storefront/HomePage.jsx";
 import { OrderConfirmationPage } from "./pages/storefront/OrderConfirmationPage.jsx";
 import { ProductDetailPage } from "./pages/storefront/ProductDetailPage.jsx";
 import { ShopPage } from "./pages/storefront/ShopPage.jsx";
-
+import { ScrollToTop } from "./components/ui/ScrollToTop.jsx";
 const AdminLoginPage = lazy(() =>
   import("./pages/admin/AdminLoginPage.jsx").then((m) => ({ default: m.AdminLoginPage }))
 );
@@ -131,7 +131,9 @@ const AppRoutes = () => (
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
+      
       <BrowserRouter>
+      <ScrollToTop />
         <ToastProvider>
           <SettingsProvider>
             <AuthProvider>
